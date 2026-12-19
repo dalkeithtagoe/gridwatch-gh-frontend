@@ -1,7 +1,7 @@
 # GridWatch GH — Frontend
 
 ## Project Overview
-GridWatch GH is a community website for tracking power outages ("dumsor"), voltage drops, and backup power setups in Ghana. On the frontend, people can create an account, save their neighborhood and backup option (like solar, inverter, power bank, or none), post live power updates, search and confirm reports, bookmark safety tips, and let admins review reports and post warnings. Built with semantic HTML, CSS (`style.css`), and basic JavaScript (`main.js`), the website has the following functional requirements:
+GridWatch GH is a community website for tracking power outages ("dumsor"), voltage drops, and provide backup power setups in Ghana as well as allow users share safety and energy tips. On the frontend, people can create an account, save their neighborhood and backup option (like solar, inverter, power bank, or none), post live power updates, search and confirm reports, bookmark safety tips, and let admins review reports and post warnings. Built with semantic HTML, CSS (`style.css`), and basic JavaScript (`main.js`), the website has five html webpages with the following functional requirements:
 - Register, log in, and reset passwords (`auth.html`)
 - Manage location profiles and backup power setups (`dashboard.html`) and view area summaries
 - Post, search, filter, sort, and confirm live power status reports (`reports.html`)
@@ -37,4 +37,4 @@ GridWatch GH is a community website for tracking power outages ("dumsor"), volta
 | Chat / Code Assistant | Cleaning up text before showing it on screen and keeping the green card layout | Tested editing warnings with apostrophes and checked how cards look on phone and desktop screens |
 | Chat / Code Assistant | Writing this checklist and setup guide | Filled in the real GitHub and Render links and tested the live website against the server |
 
-**Personal Reflection:** Keeping the website as plain HTML, CSS, and JavaScript made it easy to host on GitHub Pages without extra frameworks like React. I chose to hide admin buttons for regular users and also send the user's email with admin requests so the server can double-check permissions.
+**Personal Reflection:** Keeping the website as plain HTML, CSS, and JavaScript made it easy to host on GitHub Pages without extra frameworks like React and Tailwind. I chose to hide admin buttons for regular users and also send the user's email with admin requests so the server can double-check permissions.
