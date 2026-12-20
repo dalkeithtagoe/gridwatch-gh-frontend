@@ -676,65 +676,120 @@ async function showAdvisories() {
     listEl.innerHTML = `<ol class="advisory-list">${rows}</ol>${errorNote}`;
 }
 
-async function getBookmarks() {
-    const user = getCurrentUser();
-    if (!user) return [];
+function getBookmarkStorageKey(email) {
+    return `gridwatch_bookmarks_${(email || "guest").trim().toLowerCase()}`;
+}
 
+function readLocalBookmarks(email) {
     try {
-        const res = await fetch(`${API}/bookmarks?email=${encodeURIComponent(user.email)}`);
-        if (!res.ok) return [];
-        return await res.json();
+        const raw = JSON.parse(localStorage.getItem(getBookmarkStorageKey(email)));
+        return Array.isArray(raw) ? raw.map(t => String(t).trim()) : [];
     } catch {
         return [];
     }
 }
 
-async function toggleBookmark(title) {
+function writeLocalBookmarks(email, list) {
+    const unique = [...new Set(list.map(t => String(t).trim()).filter(Boolean))];
+    localStorage.setItem(getBookmarkStorageKey(email), JSON.stringify(unique));
+    return unique;
+}
+
+async function getBookmarks() {
     const user = getCurrentUser();
-    if (!user) {
+    if (!user || !user.email) return [];
+
+    const localList = readLocalBookmarks(user.email);
+
+    try {
+        const res = await fetch(`${API}/bookmarks?email=${encodeURIComponent(user.email)}`);
+        if (!res.ok) return localList;
+
+        const data = await res.json();
+        if (!Array.isArray(data)) return localList;
+
+        const serverList = data.map(t => String(t).trim()).filter(Boolean);
+        return serverList.length > 0 ? writeLocalBookmarks(user.email, serverList) : localList;
+    } catch {
+        return localList;
+    }
+}
+
+async function toggleBookmark(title) {
+    const cleanTitle = String(title || "").trim();
+    const user = getCurrentUser();
+    if (!user || !user.email) {
         showMsg("guide-message", "Please login to save bookmarks.");
         return;
     }
 
-    try {
-        const bookmarks = await getBookmarks();
-        const isBookmarked = bookmarks.includes(title);
+    const current = await getBookmarks();
+    const alreadySaved = current.some(t => t.toLowerCase() === cleanTitle.toLowerCase());
+    const updatedLocal = alreadySaved
+        ? current.filter(t => t.toLowerCase() !== cleanTitle.toLowerCase())
+        : [...current, cleanTitle];
 
+    writeLocalBookmarks(user.email, updatedLocal);
+
+    try {
         const res = await fetch(`${API}/bookmarks/toggle`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: user.email, title })
+            body: JSON.stringify({ email: user.email, title: cleanTitle })
         });
 
-        if (!res.ok) {
-            showMsg("guide-message", "Could not update bookmark.");
-            return;
+        if (res.ok) {
+            const serverList = await res.json();
+            if (Array.isArray(serverList) && serverList.length > 0) {
+                writeLocalBookmarks(user.email, serverList);
+            }
         }
-
-        showMsg("guide-message", isBookmarked ? "Removed bookmark." : "Bookmarked tip.");
-        await showTips();
     } catch {
-        showMsg("guide-message", "Cannot reach the server.");
+        // Keep local bookmark state if offline or API returns empty
     }
+
+    showMsg("guide-message", alreadySaved ? "Removed bookmark." : "Bookmarked tip.");
+    await showTips();
 }
 
 async function showTips() {
-    const chosen = $("filter-tip-category").value;
+    const filterEl = $("filter-tip-category");
+    const chosen = filterEl ? filterEl.value : "";
     const bookmarks = await getBookmarks();
+    const bookmarkSet = new Set(bookmarks.map(t => t.toLowerCase()));
+
+    let visibleCount = 0;
 
     document.querySelectorAll("#tips-list .card").forEach(card => {
-        const category = card.querySelector("strong").textContent;
-        const title = card.querySelector("h3").textContent;
-        const isBookmarked = bookmarks.includes(title);
+        const category = card.querySelector("strong")?.textContent.trim() || "";
+        const title = card.querySelector("h3")?.textContent.trim() || "";
+        const btn = card.querySelector(".bookmark-btn");
+        const isBookmarked = bookmarkSet.has(title.toLowerCase());
 
-        card.querySelector(".bookmark-btn").textContent = isBookmarked ? "Bookmarked" : "Bookmark";
+        if (btn) {
+            btn.textContent = isBookmarked ? "Bookmarked" : "Bookmark";
+            btn.classList.toggle("is-bookmarked", isBookmarked);
+        }
 
-        const show = chosen === "" ||
-                     chosen === category ||
-                     (chosen === "Bookmarked" && isBookmarked);
+        const show =
+            chosen === "" ||
+            chosen === category ||
+            (chosen === "Bookmarked" && isBookmarked);
 
         card.style.display = show ? "" : "none";
+        if (show) visibleCount += 1;
     });
+
+    if (chosen === "Bookmarked") {
+        const user = getCurrentUser();
+        if (!user) {
+            showMsg("guide-message", "Please login to view bookmarked tips.");
+        } else if (visibleCount === 0) {
+            showMsg("guide-message", "No bookmarked tips yet.");
+        } else {
+            showMsg("guide-message", "");
+        }
+    }
 }
 
 function setupAdminPage() {
