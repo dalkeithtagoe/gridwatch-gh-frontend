@@ -9,6 +9,9 @@ const DEMO_ADMIN = {
     role: "admin"
 };
 
+let cachedPublishedAdvisories = null;
+let publishedAdvisoriesFailed = false;
+
 function $(id) {
     return document.getElementById(id);
 }
@@ -512,6 +515,10 @@ function setupReportsPage() {
     $("sort-recency").onchange = showReports;
     $("filter-tip-category").onchange = showTips;
 
+    if ($("filter-advisory-type")) {
+        $("filter-advisory-type").onchange = showAdvisories;
+    }
+
     $("clear-filters").onclick = function () {
         $("search-area").value = "";
         $("filter-status").value = "";
@@ -568,48 +575,107 @@ async function confirmReport(id) {
     }
 }
 
+function parseOfficialAdvisories(html) {
+    const temp = document.createElement("div");
+    temp.innerHTML = html;
+
+    const entries = [];
+    temp.querySelectorAll("p, li").forEach((el, idx) => {
+        const strong = el.querySelector("strong");
+        const rawText = el.textContent.trim();
+        if (!rawText) return;
+
+        let title = `Official advisory ${idx + 1}`;
+        let content = rawText;
+
+        if (strong) {
+            title = strong.textContent.trim();
+            const afterColon = rawText.split(":").slice(1).join(":").trim();
+            content = afterColon || rawText;
+        }
+
+        entries.push({
+            number: idx + 1,
+            title,
+            content,
+            source: "official"
+        });
+    });
+
+    return entries;
+}
+
 async function showAdvisories() {
     const listEl = $("public-advisory-list");
     if (!listEl) return;
 
-    // Snapshot the original static advisories once so re-renders never wipe them
     if (typeof listEl.dataset.defaultHtml !== "string") {
         listEl.dataset.defaultHtml = listEl.innerHTML;
     }
-    const defaultHtml = listEl.dataset.defaultHtml;
 
-    // Count existing numbered items so published advisories continue the sequence cleanly
-    const temp = document.createElement("div");
-    temp.innerHTML = defaultHtml;
-    const existingCount = temp.querySelectorAll("p, li").length;
-    const startNumber = existingCount > 0 ? existingCount + 1 : 1;
+    const filterType = $("filter-advisory-type") ? $("filter-advisory-type").value : "all";
+    const officialItems = parseOfficialAdvisories(listEl.dataset.defaultHtml);
 
-    try {
-        const res = await fetch(`${API}/advisories`);
-        if (!res.ok) throw new Error("Failed to fetch advisories");
-        const advisories = await res.json();
-
-        let publishedHtml = "";
-        if (Array.isArray(advisories) && advisories.length > 0) {
-            const rows = advisories
-                .map(
-                    a => `
-                        <li class="advisory-entry">
-                            <strong>${escapeHtml(a.title)}</strong> : ${escapeHtml(a.content)}
-                        </li>`
-                )
-                .join("");
-
-            publishedHtml = `
-                <ol class="advisory-published-list" start="${startNumber}">
-                    ${rows}
-                </ol>`;
+    if (cachedPublishedAdvisories === null) {
+        try {
+            const res = await fetch(`${API}/advisories`);
+            if (!res.ok) throw new Error("Failed to fetch advisories");
+            const data = await res.json();
+            cachedPublishedAdvisories = Array.isArray(data) ? data : [];
+            publishedAdvisoriesFailed = false;
+        } catch {
+            cachedPublishedAdvisories = [];
+            publishedAdvisoriesFailed = true;
         }
-
-        listEl.innerHTML = `${defaultHtml}${publishedHtml}`;
-    } catch {
-        listEl.innerHTML = `${defaultHtml}<p class="advisory-note">Could not load published advisories.</p>`;
     }
+
+    const publishedItems = cachedPublishedAdvisories.map((a, idx) => ({
+        number: officialItems.length + idx + 1,
+        title: a.title || "Advisory update",
+        content: a.content || "",
+        source: "published"
+    }));
+
+    let visibleItems = [];
+    if (filterType === "official") {
+        visibleItems = officialItems;
+    } else if (filterType === "published") {
+        visibleItems = publishedItems;
+    } else {
+        visibleItems = [...officialItems, ...publishedItems];
+    }
+
+    if (visibleItems.length === 0) {
+        const emptyMsg =
+            filterType === "published" && publishedAdvisoriesFailed
+                ? "Could not load published advisories."
+                : "No advisories match this filter.";
+        listEl.innerHTML = `<p class="advisory-note">${escapeHtml(emptyMsg)}</p>`;
+        return;
+    }
+
+    const rows = visibleItems
+        .map(item => {
+            const badgeClass =
+                item.source === "published"
+                    ? "advisory-badge advisory-badge--published"
+                    : "advisory-badge";
+            const badgeLabel = item.source === "published" ? "Published" : "Official";
+
+            return `
+                <li class="advisory-entry">
+                    ${item.number}. <strong>${escapeHtml(item.title)}</strong>
+                    <span class="${badgeClass}">${badgeLabel}</span> : ${escapeHtml(item.content)}
+                </li>`;
+        })
+        .join("");
+
+    const errorNote =
+        publishedAdvisoriesFailed && filterType === "all"
+            ? `<p class="advisory-note">Could not load published advisories; showing official advisories.</p>`
+            : "";
+
+    listEl.innerHTML = `<ol class="advisory-list">${rows}</ol>${errorNote}`;
 }
 
 async function getBookmarks() {
@@ -709,6 +775,8 @@ function setupAdminPage() {
 
             showMsg("advisory-message", editId !== "" ? "Advisory updated." : "Advisory published.");
             resetAdvisoryForm();
+            cachedPublishedAdvisories = null;
+            publishedAdvisoriesFailed = false;
             await showAdminAdvisories();
         } catch {
             showMsg("advisory-message", "Cannot reach the server.");
@@ -814,4 +882,3 @@ if ($("register-form")) setupAuthPage();
 if ($("profile-form")) setupDashboard();
 if ($("report-form")) setupReportsPage();
 if ($("admin-content")) setupAdminPage();
-```[cite: 5, 7, 11]
