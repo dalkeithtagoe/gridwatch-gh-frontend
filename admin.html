@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridWatch GH | Admin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <a href="index.html"><span class="logo">GW</span> GridWatch GH</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="reports.html">Reports &amp; Tips</a>
+        <a href="#" id="logout-link">Logout</a>
+    </nav>
+</header>
+
+<main>
+    <div class="hidden-box" id="admin-blocked">
+        <h2>Admin only</h2>
+        <p>Please <a href="auth.html">login as an admin</a> to view this page.</p>
+    </div>
+
+    <div id="admin-content">
+        <section>
+            <h1>Admin panel</h1>
+            <p>Verify or remove reports and manage safety advisories.</p>
+        </section>
+
+        <section>
+            <h2>Overview</h2>
+            <div class="cards">
+                <div class="card">
+                    <p>Total reports</p>
+                    <h3 id="total-reports">0</h3>
+                </div>
+                <div class="card">
+                    <p>Registered users</p>
+                    <h3 id="total-users">0</h3>
+                </div>
+                <div class="card">
+                    <p>Active outage areas</p>
+                    <h3 id="outage-areas">0</h3>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Reports</h2>
+            <div id="admin-reports" class="cards"></div>
+        </section>
+
+        <section class="card">
+            <h2 id="advisory-form-heading">Publish advisory</h2>
+            <form id="advisory-form">
+                <input type="hidden" id="advisory-edit-id">
+
+                <label for="advisory-type">Advisory type</label>
+                <select id="advisory-type" required>
+                    <option value="published">Published update</option>
+                    <option value="official">Official advisory</option>
+                </select>
+
+                <label for="advisory-title">Title</label>
+                <input id="advisory-title" required>
+
+                <label for="advisory-content">Message</label>
+                <textarea id="advisory-content" rows="3" required></textarea>
+
+                <div class="admin-card-actions">
+                    <button type="submit" id="advisory-submit-btn">Publish</button>
+                    <button type="button" id="advisory-cancel-btn" class="hidden-button">Cancel</button>
+                </div>
+            </form>
+            <p id="advisory-message"></p>
+            <div id="advisory-list" class="cards"></div>
+        </section>
+    </div>
+</main>
+
+<footer>&copy; 2026 GridWatch GH</footer>
+<script src="main.js"></script>
+</body>
+</html>
