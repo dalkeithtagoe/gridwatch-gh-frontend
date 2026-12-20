@@ -35,6 +35,10 @@ function encodeArg(value) {
     return encodeURIComponent(String(value ?? "")).replace(/'/g, "%27");
 }
 
+function normalizeTitle(value) {
+    return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
 function normalizeAdvisoryType(value) {
     return String(value || "").toLowerCase() === "official" ? "official" : "published";
 }
@@ -59,7 +63,7 @@ function readLocalBookmarks(email) {
     if (!email) return [];
     try {
         const raw = JSON.parse(localStorage.getItem(getBookmarkStorageKey(email)));
-        return Array.isArray(raw) ? raw : [];
+        return Array.isArray(raw) ? raw.map(normalizeTitle).filter(Boolean) : [];
     } catch {
         return [];
     }
@@ -67,13 +71,13 @@ function readLocalBookmarks(email) {
 
 function writeLocalBookmarks(email, list) {
     if (!email) return;
-    const unique = [...new Set((Array.isArray(list) ? list : []).map(String))];
+    const unique = [...new Set((Array.isArray(list) ? list : []).map(normalizeTitle).filter(Boolean))];
     localStorage.setItem(getBookmarkStorageKey(email), JSON.stringify(unique));
 }
 
 function extractBookmarksPayload(data) {
-    if (Array.isArray(data)) return data.map(String);
-    if (data && Array.isArray(data.bookmarks)) return data.bookmarks.map(String);
+    if (Array.isArray(data)) return data.map(normalizeTitle).filter(Boolean);
+    if (data && Array.isArray(data.bookmarks)) return data.bookmarks.map(normalizeTitle).filter(Boolean);
     return null;
 }
 
@@ -557,9 +561,10 @@ function setupReportsPage() {
     };
 
     document.querySelectorAll("#tips-list .card").forEach(card => {
-        const title = card.querySelector("h3").textContent;
-        card.querySelector(".bookmark-btn").onclick = function () {
-            toggleBookmark(title);
+        const title = normalizeTitle(card.querySelector("h3").textContent);
+        const btn = card.querySelector(".bookmark-btn");
+        btn.onclick = function () {
+            toggleBookmark(title, btn);
         };
     });
 
@@ -739,14 +744,16 @@ async function getBookmarks() {
 }
 
 function applyTipsUI(chosen, bookmarks) {
+    const savedSet = new Set((bookmarks || []).map(normalizeTitle));
     let visibleCount = 0;
 
     document.querySelectorAll("#tips-list .card").forEach(card => {
-        const category = card.querySelector("strong").textContent.trim();
-        const title = card.querySelector("h3").textContent.trim();
-        const isBookmarked = bookmarks.includes(title);
-
+        const category = normalizeTitle(card.querySelector("strong").textContent);
+        const title = normalizeTitle(card.querySelector("h3").textContent);
         const btn = card.querySelector(".bookmark-btn");
+        const isChecked = btn ? normalizeTitle(btn.textContent) === "Bookmarked" : false;
+        const isBookmarked = savedSet.has(title) || isChecked;
+
         if (btn) {
             btn.textContent = isBookmarked ? "Bookmarked" : "Bookmark";
             btn.setAttribute("aria-pressed", isBookmarked ? "true" : "false");
@@ -767,23 +774,31 @@ function applyTipsUI(chosen, bookmarks) {
     }
 }
 
-async function toggleBookmark(title) {
+async function toggleBookmark(title, buttonEl) {
     const user = getCurrentUser();
     if (!user || !user.email) {
         showMsg("guide-message", "Please login to save bookmarks.");
         return;
     }
 
-    const cleanTitle = String(title || "").trim();
+    const cleanTitle = normalizeTitle(title);
     const currentLocal = readLocalBookmarks(user.email);
-    const wasBookmarked = currentLocal.includes(cleanTitle);
-    const optimistic = wasBookmarked
-        ? currentLocal.filter(t => t !== cleanTitle)
-        : [...currentLocal, cleanTitle];
+    const buttonSaysBookmarked = buttonEl ? normalizeTitle(buttonEl.textContent) === "Bookmarked" : false;
+    const wasBookmarked = currentLocal.includes(cleanTitle) || buttonSaysBookmarked;
+    const nextState = !wasBookmarked;
+
+    const optimistic = nextState
+        ? [...new Set([...currentLocal, cleanTitle])]
+        : currentLocal.filter(t => t !== cleanTitle);
+
+    if (buttonEl) {
+        buttonEl.textContent = nextState ? "Bookmarked" : "Bookmark";
+        buttonEl.setAttribute("aria-pressed", nextState ? "true" : "false");
+    }
 
     writeLocalBookmarks(user.email, optimistic);
     applyTipsUI($("filter-tip-category") ? $("filter-tip-category").value : "", optimistic);
-    showMsg("guide-message", wasBookmarked ? "Removed bookmark." : "Bookmarked tip.");
+    showMsg("guide-message", nextState ? "Bookmarked tip." : "Removed bookmark.");
 
     try {
         const res = await fetch(`${API}/bookmarks/toggle`, {
@@ -796,8 +811,11 @@ async function toggleBookmark(title) {
             const data = await res.json().catch(() => null);
             const serverList = extractBookmarksPayload(data);
             if (serverList) {
-                writeLocalBookmarks(user.email, serverList);
-                applyTipsUI($("filter-tip-category") ? $("filter-tip-category").value : "", serverList);
+                const merged = nextState
+                    ? [...new Set([...serverList, cleanTitle])]
+                    : serverList.filter(t => t !== cleanTitle);
+                writeLocalBookmarks(user.email, merged);
+                applyTipsUI($("filter-tip-category") ? $("filter-tip-category").value : "", merged);
             }
         }
     } catch {
