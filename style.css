@@ -256,6 +256,10 @@ footer {
     white-space: nowrap;
 }
 
+#public-advisory-list .cards {
+    margin-top: 20px;
+}
+
 @media (max-width: 768px) {
     main {
         margin: 28px auto;
