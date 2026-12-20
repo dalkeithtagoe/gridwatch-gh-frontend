@@ -26,14 +26,14 @@ GridWatch GH is a community website for tracking power outages ("dumsor"), volta
 
 ## How to Run on Your Computer
 1. Download or clone the frontend code and open the folder.
-2. In `main.js`, make sure `API` points to your backend (`http://localhost:3000/api` for local testing, or my Render link for the live site).
+2. In `main.js`, make sure `API` points to your backend (`http://localhost:3000/api` for local testing, or my Render link for live hosting).
 3. Open `index.html` using a local web server extension (like Live Server in VS Code).
 
 ## AI Accountability & Attribution Log
 | AI Tool | What It Helped With | What I Checked or Changed |
 | :--- | :--- | :--- |
-| Claude Code / GitHub Copilot | Connecting the forms and buttons in `main.js` to the backend API | Checked every button and form ID against the HTML pages and tested logging in and out |
-| Claude Code / GitHub Copilot | Helped in maintaining site responsivity and maintaining consistent page layout using grids, flex-box and media queries | Tested editing warnings with apostrophes and checked how cards look on phone and desktop screens |
-| Claude Code / GitHub Copilot | Helped provide a template for writing the readme file and developing the website overall. | Validated and tested GitHub and Render links and tested the live website against the server |
+| Claude Code / Gemini | Connecting the forms and buttons in `main.js` to the backend API | Checked every button and form ID against the HTML pages and tested logging in and out |
+| Claude Code / Gemini | Helped in maintaining site responsivity and maintaining consistent page layout using grids, flex-box and media queries | Tested editing warnings with apostrophes and checked how cards look on phone and desktop screens |
+| Claude Code / Gemini | Helped provide a template for writing the readme file and developing the website overall. | Validated and tested GitHub and Render links and tested the live website against the server |
 
 **Personal Reflection:** Keeping the website as plain HTML, CSS, and JavaScript made it easy to host on GitHub Pages without extra frameworks like React and Tailwind. I chose to hide admin buttons for regular users and also send the user's email with admin requests so the server can double-check permissions.
