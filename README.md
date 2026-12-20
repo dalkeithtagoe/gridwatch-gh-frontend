@@ -15,7 +15,7 @@ GridWatch GH is a community website for tracking power outages ("dumsor"), volta
 
 ## Test Login Details
 - **Admin Login:** Username: `admin@gridwatch.gh` | Password: `admin123`
-- **Regular User Login:** Sign up on the Account page (or use `testuser@example.com` | `password123` if already added to the database).
+- **Regular User Login:** Sign up on the Account page with your `email` and `password`. Use the same `credentials` to log in
 
 ## Feature Checklist
 - ✅ Sign up, sign in, and reset a forgotten password
