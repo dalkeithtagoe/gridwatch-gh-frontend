@@ -9,9 +9,6 @@ const DEMO_ADMIN = {
     role: "admin"
 };
 
-let cachedPublishedAdvisories = null;
-let publishedAdvisoriesFailed = false;
-
 function $(id) {
     return document.getElementById(id);
 }
@@ -33,10 +30,6 @@ function escapeHtml(value) {
 
 function encodeArg(value) {
     return encodeURIComponent(String(value ?? "")).replace(/'/g, "%27");
-}
-
-function normalizeAdvisoryType(value) {
-    return String(value || "").toLowerCase() === "official" ? "official" : "published";
 }
 
 function getCurrentUser() {
@@ -519,10 +512,6 @@ function setupReportsPage() {
     $("sort-recency").onchange = showReports;
     $("filter-tip-category").onchange = showTips;
 
-    if ($("filter-advisory-type")) {
-        $("filter-advisory-type").onchange = showAdvisories;
-    }
-
     $("clear-filters").onclick = function () {
         $("search-area").value = "";
         $("filter-status").value = "";
@@ -579,118 +568,44 @@ async function confirmReport(id) {
     }
 }
 
-function parseOfficialAdvisories(html) {
-    const temp = document.createElement("div");
-    temp.innerHTML = html;
-
-    const entries = [];
-    temp.querySelectorAll("p, li").forEach((el, idx) => {
-        const strong = el.querySelector("strong");
-        const rawText = el.textContent.trim();
-        if (!rawText) return;
-
-        let title = `Official advisory ${idx + 1}`;
-        let content = rawText;
-
-        if (strong) {
-            title = strong.textContent.trim();
-            const afterColon = rawText.split(":").slice(1).join(":").trim();
-            content = afterColon || rawText;
-        }
-
-        entries.push({
-            title,
-            content,
-            source: "official"
-        });
-    });
-
-    return entries;
-}
-
 async function showAdvisories() {
     const listEl = $("public-advisory-list");
     if (!listEl) return;
 
+    // Preserve the original static advisory content on first run so refreshes never overwrite it
     if (typeof listEl.dataset.defaultHtml !== "string") {
         listEl.dataset.defaultHtml = listEl.innerHTML;
     }
+    const defaultHtml = listEl.dataset.defaultHtml;
 
-    const filterType = $("filter-advisory-type") ? $("filter-advisory-type").value : "all";
-    const builtInOfficialItems = parseOfficialAdvisories(listEl.dataset.defaultHtml);
+    try {
+        const res = await fetch(`${API}/advisories`);
+        if (!res.ok) throw new Error("Failed to fetch advisories");
+        const advisories = await res.json();
 
-    if (cachedPublishedAdvisories === null) {
-        try {
-            const res = await fetch(`${API}/advisories`);
-            if (!res.ok) throw new Error("Failed to fetch advisories");
-            const data = await res.json();
-            cachedPublishedAdvisories = Array.isArray(data) ? data : [];
-            publishedAdvisoriesFailed = false;
-        } catch {
-            cachedPublishedAdvisories = [];
-            publishedAdvisoriesFailed = true;
+        let publishedHtml = "";
+        if (Array.isArray(advisories) && advisories.length > 0) {
+            const items = advisories
+                .map(
+                    a => `
+                        <li class="advisory-item">
+                            <div class="advisory-item-title">${escapeHtml(a.title)}</div>
+                            <p class="advisory-item-content">${escapeHtml(a.content)}</p>
+                        </li>`
+                )
+                .join("");
+
+            publishedHtml = `
+                <div class="advisory-published">
+                    <h3 class="advisory-published-heading">Published updates</h3>
+                    <ul class="advisory-list">${items}</ul>
+                </div>`;
         }
+
+        listEl.innerHTML = `${defaultHtml}${publishedHtml}`;
+    } catch {
+        listEl.innerHTML = `${defaultHtml}<p class="advisory-status">Could not load published advisories.</p>`;
     }
-
-    const adminOfficialItems = [];
-    const adminPublishedItems = [];
-
-    cachedPublishedAdvisories.forEach(a => {
-        const entry = {
-            title: a.title || "Advisory update",
-            content: a.content || "",
-            source: normalizeAdvisoryType(a.type)
-        };
-        if (entry.source === "official") {
-            adminOfficialItems.push(entry);
-        } else {
-            adminPublishedItems.push(entry);
-        }
-    });
-
-    const officialItems = [...builtInOfficialItems, ...adminOfficialItems];
-    const publishedItems = adminPublishedItems;
-
-    let visibleItems = [];
-    if (filterType === "official") {
-        visibleItems = officialItems;
-    } else if (filterType === "published") {
-        visibleItems = publishedItems;
-    } else {
-        visibleItems = [...officialItems, ...publishedItems];
-    }
-
-    if (visibleItems.length === 0) {
-        const emptyMsg =
-            filterType === "published" && publishedAdvisoriesFailed
-                ? "Could not load published advisories."
-                : "No advisories match this filter.";
-        listEl.innerHTML = `<p class="advisory-note">${escapeHtml(emptyMsg)}</p>`;
-        return;
-    }
-
-    const rows = visibleItems
-        .map((item, idx) => {
-            const isOfficial = item.source === "official";
-            const badgeClass = isOfficial
-                ? "advisory-badge"
-                : "advisory-badge advisory-badge--published";
-            const badgeLabel = isOfficial ? "Official" : "Published";
-
-            return `
-                <li class="advisory-entry">
-                    ${idx + 1}. <strong>${escapeHtml(item.title)}</strong>
-                    <span class="${badgeClass}">${badgeLabel}</span> : ${escapeHtml(item.content)}
-                </li>`;
-        })
-        .join("");
-
-    const errorNote =
-        publishedAdvisoriesFailed && filterType !== "official"
-            ? `<p class="advisory-note">Could not load published advisories; showing available advisories.</p>`
-            : "";
-
-    listEl.innerHTML = `<ol class="advisory-list">${rows}</ol>${errorNote}`;
 }
 
 async function getBookmarks() {
@@ -769,7 +684,6 @@ function setupAdminPage() {
     $("advisory-form").onsubmit = async function (e) {
         e.preventDefault();
         const editId = $("advisory-edit-id").value;
-        const type = $("advisory-type") ? normalizeAdvisoryType($("advisory-type").value) : "published";
         const title = $("advisory-title").value.trim();
         const content = $("advisory-content").value.trim();
 
@@ -779,7 +693,6 @@ function setupAdminPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     id: editId ? Number(editId) : null,
-                    type,
                     title,
                     content
                 })
@@ -792,8 +705,6 @@ function setupAdminPage() {
 
             showMsg("advisory-message", editId !== "" ? "Advisory updated." : "Advisory published.");
             resetAdvisoryForm();
-            cachedPublishedAdvisories = null;
-            publishedAdvisoriesFailed = false;
             await showAdminAdvisories();
         } catch {
             showMsg("advisory-message", "Cannot reach the server.");
@@ -864,50 +775,21 @@ async function showAdminAdvisories() {
 
         let html = "";
         advisories.forEach(a => {
-            const type = normalizeAdvisoryType(a.type);
-            const badgeLabel = type === "official" ? "Official" : "Published";
             html += `
                 <div class="card">
-                    <h3>${escapeHtml(a.title)} <span class="advisory-badge${type === "published" ? " advisory-badge--published" : ""}">${badgeLabel}</span></h3>
+                    <h3>${escapeHtml(a.title)}</h3>
                     <p>${escapeHtml(a.content)}</p>
-                    <div class="admin-card-actions">
-                        <button onclick="editAdvisory(${a.id}, '${encodeArg(a.title)}', '${encodeArg(a.content)}', '${type}')">Edit</button>
-                        <button onclick="deleteAdvisory(${a.id})">Remove</button>
-                    </div>
+                    <button onclick="editAdvisory(${a.id}, '${encodeArg(a.title)}', '${encodeArg(a.content)}')">Edit</button>
                 </div>`;
         });
-        $("advisory-list").innerHTML = html || "<p>No advisories published yet.</p>";
+        $("advisory-list").innerHTML = html;
     } catch {
         $("advisory-list").innerHTML = "<p>Could not load advisories.</p>";
     }
 }
 
-async function deleteAdvisory(id) {
-    try {
-        const res = await fetch(`${API}/advisories/${id}`, { method: "DELETE" });
-        if (!res.ok) {
-            showMsg("advisory-message", "Could not remove advisory.");
-            return;
-        }
-
-        if (String($("advisory-edit-id").value) === String(id)) {
-            resetAdvisoryForm();
-        }
-
-        cachedPublishedAdvisories = null;
-        publishedAdvisoriesFailed = false;
-        showMsg("advisory-message", "Advisory removed.");
-        await showAdminAdvisories();
-    } catch {
-        showMsg("advisory-message", "Cannot reach the server.");
-    }
-}
-
-function editAdvisory(id, encodedTitle, encodedContent, type = "published") {
+function editAdvisory(id, encodedTitle, encodedContent) {
     $("advisory-edit-id").value = id;
-    if ($("advisory-type")) {
-        $("advisory-type").value = normalizeAdvisoryType(type);
-    }
     $("advisory-title").value = decodeURIComponent(encodedTitle);
     $("advisory-content").value = decodeURIComponent(encodedContent);
     $("advisory-form-heading").textContent = "Edit advisory";
@@ -918,9 +800,6 @@ function editAdvisory(id, encodedTitle, encodedContent, type = "published") {
 function resetAdvisoryForm() {
     $("advisory-form").reset();
     $("advisory-edit-id").value = "";
-    if ($("advisory-type")) {
-        $("advisory-type").value = "published";
-    }
     $("advisory-form-heading").textContent = "Publish advisory";
     $("advisory-submit-btn").textContent = "Publish";
     $("advisory-cancel-btn").style.display = "none";
