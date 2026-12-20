@@ -569,16 +569,31 @@ async function confirmReport(id) {
 }
 
 async function showAdvisories() {
+    const listEl = $("public-advisory-list");
+    if (!listEl) return;
+
+    const defaultHtml = listEl.dataset.defaultHtml || listEl.innerHTML;
+    listEl.dataset.defaultHtml = defaultHtml;
+
     try {
         const res = await fetch(`${API}/advisories`);
+        if (!res.ok) throw new Error("Failed to fetch advisories");
         const advisories = await res.json();
 
-        let html = "";
-        advisories.forEach(a => {
-            html += `<div class="card"><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.content)}</p></div>`;
-        });
+        let publishedHtml = "";
+        if (Array.isArray(advisories) && advisories.length > 0) {
+            publishedHtml = advisories
+                .map(
+                    a => `<div class="card"><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.content)}</p></div>`
+                )
+                .join("");
+        }
+
+        listEl.innerHTML = publishedHtml
+            ? `${defaultHtml}<div class="cards">${publishedHtml}</div>`
+            : defaultHtml;
     } catch {
-        $("public-advisory-list").innerHTML = "<p>Could not load advisories.</p>";
+        listEl.innerHTML = `${defaultHtml}<p>Could not load published advisories.</p>`;
     }
 }
 
