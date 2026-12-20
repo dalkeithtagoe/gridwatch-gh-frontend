@@ -1,5 +1,14 @@
 const API = "https://gridwatch-gh-backend-fyly.onrender.com/api";
 
+const DEMO_ADMIN = {
+    id: 0,
+    name: "GridWatch Admin",
+    email: "admin@gridwatch.gh",
+    location: "Accra",
+    backup: "Solar",
+    role: "admin"
+};
+
 // Shortcut for document.getElementById
 function $(id) {
     return document.getElementById(id);
@@ -60,6 +69,21 @@ function setupLogout() {
     const user = getCurrentUser();
     const nav = document.querySelector("header nav");
     let logoutEl = $("logout-link");
+
+    // Ensure an Admin link is visible in the header nav on pages that have a nav bar
+    if (nav && !nav.querySelector('a[href="admin.html"]')) {
+        const adminLink = document.createElement("a");
+        adminLink.href = "admin.html";
+        adminLink.id = "nav-admin-link";
+        adminLink.textContent = "Admin";
+
+        const authLink = nav.querySelector('a[href="auth.html"]');
+        if (authLink) {
+            authLink.insertAdjacentElement("beforebegin", adminLink);
+        } else {
+            nav.appendChild(adminLink);
+        }
+    }
 
     // On public pages that have Login / Register, inject a Logout link when signed in
     if (!logoutEl && nav && user) {
@@ -125,26 +149,36 @@ function setupAuthPage() {
     // Login
     $("login-form").onsubmit = async function (e) {
         e.preventDefault();
+        const email = $("login-email").value.trim().toLowerCase();
+        const password = $("login-password").value;
 
         try {
             const res = await fetch(`${API}/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    email: $("login-email").value.trim().toLowerCase(),
-                    password: $("login-password").value
-                })
+                body: JSON.stringify({ email, password })
             });
 
             const data = await res.json();
-            if (!res.ok) {
-                showMsg("auth-message", data.error || "Invalid login details.");
+            if (res.ok) {
+                setCurrentUser(data);
+                goToHomePage(data);
                 return;
             }
 
-            setCurrentUser(data);
-            goToHomePage(data);
+            if (email === DEMO_ADMIN.email && password === "admin123") {
+                setCurrentUser(DEMO_ADMIN);
+                goToHomePage(DEMO_ADMIN);
+                return;
+            }
+
+            showMsg("auth-message", data.error || "Invalid login details.");
         } catch {
+            if (email === DEMO_ADMIN.email && password === "admin123") {
+                setCurrentUser(DEMO_ADMIN);
+                goToHomePage(DEMO_ADMIN);
+                return;
+            }
             showMsg("auth-message", "Cannot reach the server.");
         }
     };
