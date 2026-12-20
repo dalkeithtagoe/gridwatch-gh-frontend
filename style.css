@@ -113,7 +113,7 @@ p {
     flex-direction: column;
 }
 
-.card button,.card .button {
+.card button, .card .button {
     margin-top: auto;
     align-self: flex-start;
 }
@@ -172,7 +172,7 @@ label {
     font-weight: bold;
 }
 
-input,select,textarea {
+input, select, textarea {
     width: 100%;
     padding: 11px 14px;
     margin-top: 8px;
@@ -184,8 +184,8 @@ input,select,textarea {
     background-color: white;
 }
 
-#demo-message{
-    margin-top:10px;
+#demo-message {
+    margin-top: 10px;
 }
 
 input[readonly] {
@@ -239,17 +239,21 @@ footer {
     color: #4f6357;
 }
 
-.admin-card-actions {
+.admin-card-actions,
+#admin-reports .card .admin-card-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 12px;
     margin-top: auto;
     padding-top: 12px;
 }
 
-.admin-card-actions button {
-    margin-top: 0;
-    margin-right: 0;
+.admin-card-actions button,
+#admin-reports .card .admin-card-actions button {
+    margin: 0;
+    white-space: nowrap;
 }
 
 @media (max-width: 768px) {
@@ -258,7 +262,7 @@ footer {
         padding: 0 18px;
     }
 
-    .cards,.cards:has(#register-form),.cards:has(#report-form) {
+    .cards, .cards:has(#register-form), .cards:has(#report-form) {
         grid-template-columns: 1fr;
         gap: 20px;
     }
