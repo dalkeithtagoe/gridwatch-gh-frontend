@@ -256,8 +256,47 @@ footer {
     white-space: nowrap;
 }
 
-#public-advisory-list .cards {
-    margin-top: 20px;
+.advisory-published {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #dce6e0;
+}
+
+.advisory-published-heading {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.advisory-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.advisory-item {
+    background-color: #f8fbf9;
+    border: 1px solid #dce6e0;
+    border-left: 4px solid #176344;
+    border-radius: 6px;
+    padding: 14px 16px;
+}
+
+.advisory-item-title {
+    font-weight: bold;
+    color: #124b35;
+    margin-bottom: 4px;
+}
+
+.advisory-item-content {
+    margin-bottom: 0;
+}
+
+.advisory-status {
+    margin-top: 14px;
+    margin-bottom: 0;
+    color: #4f6357;
+    font-size: 14px;
 }
 
 @media (max-width: 768px) {
