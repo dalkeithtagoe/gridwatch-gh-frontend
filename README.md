@@ -18,11 +18,11 @@ GridWatch GH is a community website for tracking power outages ("dumsor"), volta
 - **Regular User Login:** Sign up on the Account page with your `email` and `password`. Use the same `credentials` to log in
 
 ## Feature Checklist
-- ✅ Sign up, sign in, and reset a forgotten password
-- ✅ Edit your area and backup power setup, and view a summary for your area
-- ✅ Post live power updates and filter them by area, status, or time
-- ✅ Confirm reports from neighbors, read official warnings, and bookmark safety tips
-- ✅ Admin screen to see counts, verify or delete reports, and publish warnings
+- ✅ Sign up, sign in, and reset a forgotten password.
+- ✅ Edit your area and backup power setup, and view a summary for your area.
+- ✅ Post live power updates and filter them by area, status, or time.
+- ✅ Confirm reports from neighbors, read official warnings, and bookmark safety tips.
+- ✅ Admin screen to see counts, verify or delete reports, and publish warnings.
 
 ## How to Run on Your Computer
 1. Download or clone the frontend code and open the folder.
@@ -36,4 +36,4 @@ GridWatch GH is a community website for tracking power outages ("dumsor"), volta
 | Claude / Gemini | Helped in maintaining site responsivity and maintaining consistent page layout using grids, flex-box and media queries | Tested editing warnings with apostrophes and checked how cards look on phone and desktop screens |
 | Claude / Gemini | Helped provide a template for writing the readme file and developing the website overall. | Validated and tested GitHub and Render links and tested the live website against the server |
 
-**Personal Reflection:** Keeping the website as plain HTML, CSS, and JavaScript made it easy to host on GitHub Pages without extra frameworks like React and Tailwind. I chose to hide admin buttons for regular users and also send the user's email with admin requests so the server can double-check permissions.
+**Personal Reflection:** Keeping the website as basic HTML, CSS, and JavaScript made it easy to host on GitHub Pages without extra frameworks like React and Tailwind. I chose to hide admin buttons for regular users and also send the user's email with admin requests so the server can double-check permissions.
