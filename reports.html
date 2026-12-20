@@ -23,15 +23,23 @@
         <p>Post a power update, search reports, and bookmark safety tips.</p>
     </section>
 
-    <section>
-        <h2>Official safety advisories</h2>
-        <div id="public-advisory-list" class="card"><p>
-        1.<b> Protect Your Appliances from Power Surges</b> : Unplug sensitive electronics such as televisions, laptops and refrigerators during power outages. Use quality surge protectors to reduce the risk of damage when electricity returns.<br><br>
-        
-        2. <b>Switch Off Appliances During Outages </b> : Switch off lights and appliances when power goes off. This helps prevent unexpected operation and reduces the load when electricity is restored.<br><br>
-        
-        3.<b> Maintain Your Backup Batteries </b>: Avoid overcharging batteries and follow the manufacturer's charging instructions. Keep batteries in a cool, dry and well-ventilated location.
-    </p></div>
+    <section class="card">
+        <div class="advisory-header">
+            <h2>Official safety advisories</h2>
+            <div class="advisory-filters">
+                <label for="filter-advisory-type">Filter</label>
+                <select id="filter-advisory-type">
+                    <option value="all">All advisories</option>
+                    <option value="official">Official only</option>
+                    <option value="published">Published updates</option>
+                </select>
+            </div>
+        </div>
+        <div id="public-advisory-list">
+            <p>1. <strong>Protect Your Appliances from Power Surges</strong> : Unplug sensitive electronics such as televisions, laptops and refrigerators during power outages. Use quality surge protectors to reduce the risk of damage when electricity returns.</p>
+            <p>2. <strong>Switch Off Appliances During Outages</strong> : Switch off lights and appliances when power goes off. This helps prevent unexpected operation and reduces the load when electricity is restored.</p>
+            <p>3. <strong>Maintain Your Backup Batteries</strong> : Avoid overcharging batteries and follow the manufacturer's charging instructions. Keep batteries in a cool, dry and well-ventilated location.</p>
+        </div>
     </section>
 
     <section class="cards">
