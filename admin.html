@@ -57,6 +57,12 @@
             <form id="advisory-form">
                 <input type="hidden" id="advisory-edit-id">
 
+                <label for="advisory-type">Advisory type</label>
+                <select id="advisory-type" required>
+                    <option value="published">Published update</option>
+                    <option value="official">Official advisory</option>
+                </select>
+
                 <label for="advisory-title">Title</label>
                 <input id="advisory-title" required>
 
