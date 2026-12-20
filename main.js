@@ -35,6 +35,10 @@ function encodeArg(value) {
     return encodeURIComponent(String(value ?? "")).replace(/'/g, "%27");
 }
 
+function normalizeAdvisoryType(value) {
+    return String(value || "").toLowerCase() === "official" ? "official" : "published";
+}
+
 function getCurrentUser() {
     try {
         return JSON.parse(localStorage.getItem("currentUser"));
@@ -613,7 +617,7 @@ async function showAdvisories() {
     }
 
     const filterType = $("filter-advisory-type") ? $("filter-advisory-type").value : "all";
-    const officialItems = parseOfficialAdvisories(listEl.dataset.defaultHtml);
+    const builtInOfficialItems = parseOfficialAdvisories(listEl.dataset.defaultHtml);
 
     if (cachedPublishedAdvisories === null) {
         try {
@@ -628,11 +632,24 @@ async function showAdvisories() {
         }
     }
 
-    const publishedItems = cachedPublishedAdvisories.map(a => ({
-        title: a.title || "Advisory update",
-        content: a.content || "",
-        source: "published"
-    }));
+    const adminOfficialItems = [];
+    const adminPublishedItems = [];
+
+    cachedPublishedAdvisories.forEach(a => {
+        const entry = {
+            title: a.title || "Advisory update",
+            content: a.content || "",
+            source: normalizeAdvisoryType(a.type)
+        };
+        if (entry.source === "official") {
+            adminOfficialItems.push(entry);
+        } else {
+            adminPublishedItems.push(entry);
+        }
+    });
+
+    const officialItems = [...builtInOfficialItems, ...adminOfficialItems];
+    const publishedItems = adminPublishedItems;
 
     let visibleItems = [];
     if (filterType === "official") {
@@ -654,11 +671,11 @@ async function showAdvisories() {
 
     const rows = visibleItems
         .map((item, idx) => {
-            const badgeClass =
-                item.source === "published"
-                    ? "advisory-badge advisory-badge--published"
-                    : "advisory-badge";
-            const badgeLabel = item.source === "published" ? "Published" : "Official";
+            const isOfficial = item.source === "official";
+            const badgeClass = isOfficial
+                ? "advisory-badge"
+                : "advisory-badge advisory-badge--published";
+            const badgeLabel = isOfficial ? "Official" : "Published";
 
             return `
                 <li class="advisory-entry">
@@ -669,127 +686,72 @@ async function showAdvisories() {
         .join("");
 
     const errorNote =
-        publishedAdvisoriesFailed && filterType === "all"
-            ? `<p class="advisory-note">Could not load published advisories; showing official advisories.</p>`
+        publishedAdvisoriesFailed && filterType !== "official"
+            ? `<p class="advisory-note">Could not load published advisories; showing available advisories.</p>`
             : "";
 
     listEl.innerHTML = `<ol class="advisory-list">${rows}</ol>${errorNote}`;
 }
 
-function getBookmarkStorageKey(email) {
-    return `gridwatch_bookmarks_${(email || "guest").trim().toLowerCase()}`;
-}
+async function getBookmarks() {
+    const user = getCurrentUser();
+    if (!user) return [];
 
-function readLocalBookmarks(email) {
     try {
-        const raw = JSON.parse(localStorage.getItem(getBookmarkStorageKey(email)));
-        return Array.isArray(raw) ? raw.map(t => String(t).trim()) : [];
+        const res = await fetch(`${API}/bookmarks?email=${encodeURIComponent(user.email)}`);
+        if (!res.ok) return [];
+        return await res.json();
     } catch {
         return [];
     }
 }
 
-function writeLocalBookmarks(email, list) {
-    const unique = [...new Set(list.map(t => String(t).trim()).filter(Boolean))];
-    localStorage.setItem(getBookmarkStorageKey(email), JSON.stringify(unique));
-    return unique;
-}
-
-async function getBookmarks() {
-    const user = getCurrentUser();
-    if (!user || !user.email) return [];
-
-    const localList = readLocalBookmarks(user.email);
-
-    try {
-        const res = await fetch(`${API}/bookmarks?email=${encodeURIComponent(user.email)}`);
-        if (!res.ok) return localList;
-
-        const data = await res.json();
-        if (!Array.isArray(data)) return localList;
-
-        const serverList = data.map(t => String(t).trim()).filter(Boolean);
-        return serverList.length > 0 ? writeLocalBookmarks(user.email, serverList) : localList;
-    } catch {
-        return localList;
-    }
-}
-
 async function toggleBookmark(title) {
-    const cleanTitle = String(title || "").trim();
     const user = getCurrentUser();
-    if (!user || !user.email) {
+    if (!user) {
         showMsg("guide-message", "Please login to save bookmarks.");
         return;
     }
 
-    const current = await getBookmarks();
-    const alreadySaved = current.some(t => t.toLowerCase() === cleanTitle.toLowerCase());
-    const updatedLocal = alreadySaved
-        ? current.filter(t => t.toLowerCase() !== cleanTitle.toLowerCase())
-        : [...current, cleanTitle];
-
-    writeLocalBookmarks(user.email, updatedLocal);
-
     try {
+        const bookmarks = await getBookmarks();
+        const isBookmarked = bookmarks.includes(title);
+
         const res = await fetch(`${API}/bookmarks/toggle`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: user.email, title: cleanTitle })
+            body: JSON.stringify({ email: user.email, title })
         });
 
-        if (res.ok) {
-            const serverList = await res.json();
-            if (Array.isArray(serverList) && serverList.length > 0) {
-                writeLocalBookmarks(user.email, serverList);
-            }
+        if (!res.ok) {
+            showMsg("guide-message", "Could not update bookmark.");
+            return;
         }
-    } catch {
-        // Keep local bookmark state if offline or API returns empty
-    }
 
-    showMsg("guide-message", alreadySaved ? "Removed bookmark." : "Bookmarked tip.");
-    await showTips();
+        showMsg("guide-message", isBookmarked ? "Removed bookmark." : "Bookmarked tip.");
+        await showTips();
+    } catch {
+        showMsg("guide-message", "Cannot reach the server.");
+    }
 }
 
 async function showTips() {
-    const filterEl = $("filter-tip-category");
-    const chosen = filterEl ? filterEl.value : "";
+    const chosen = $("filter-tip-category").value;
     const bookmarks = await getBookmarks();
-    const bookmarkSet = new Set(bookmarks.map(t => t.toLowerCase()));
-
-    let visibleCount = 0;
 
     document.querySelectorAll("#tips-list .card").forEach(card => {
-        const category = card.querySelector("strong")?.textContent.trim() || "";
-        const title = card.querySelector("h3")?.textContent.trim() || "";
-        const btn = card.querySelector(".bookmark-btn");
-        const isBookmarked = bookmarkSet.has(title.toLowerCase());
+        const category = card.querySelector("strong").textContent;
+        const title = card.querySelector("h3").textContent;
+        const isBookmarked = bookmarks.includes(title);
 
-        if (btn) {
-            btn.textContent = isBookmarked ? "Bookmarked" : "Bookmark";
-            btn.classList.toggle("is-bookmarked", isBookmarked);
-        }
+        card.querySelector(".bookmark-btn").textContent = isBookmarked ? "Bookmarked" : "Bookmark";
 
-        const show =
-            chosen === "" ||
-            chosen === category ||
-            (chosen === "Bookmarked" && isBookmarked);
+        const show = chosen === "" ||
+                     chosen === category ||
+                     (chosen === "Bookmarked" && isBookmarked);
 
         card.style.display = show ? "" : "none";
-        if (show) visibleCount += 1;
     });
-
-    if (chosen === "Bookmarked") {
-        const user = getCurrentUser();
-        if (!user) {
-            showMsg("guide-message", "Please login to view bookmarked tips.");
-        } else if (visibleCount === 0) {
-            showMsg("guide-message", "No bookmarked tips yet.");
-        } else {
-            showMsg("guide-message", "");
-        }
-    }
 }
 
 function setupAdminPage() {
@@ -807,6 +769,7 @@ function setupAdminPage() {
     $("advisory-form").onsubmit = async function (e) {
         e.preventDefault();
         const editId = $("advisory-edit-id").value;
+        const type = $("advisory-type") ? normalizeAdvisoryType($("advisory-type").value) : "published";
         const title = $("advisory-title").value.trim();
         const content = $("advisory-content").value.trim();
 
@@ -816,6 +779,7 @@ function setupAdminPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     id: editId ? Number(editId) : null,
+                    type,
                     title,
                     content
                 })
@@ -900,45 +864,26 @@ async function showAdminAdvisories() {
 
         let html = "";
         advisories.forEach(a => {
+            const type = normalizeAdvisoryType(a.type);
+            const badgeLabel = type === "official" ? "Official" : "Published";
             html += `
                 <div class="card">
-                    <h3>${escapeHtml(a.title)}</h3>
+                    <h3>${escapeHtml(a.title)} <span class="advisory-badge${type === "published" ? " advisory-badge--published" : ""}">${badgeLabel}</span></h3>
                     <p>${escapeHtml(a.content)}</p>
-                    <div class="admin-card-actions">
-                        <button onclick="editAdvisory(${a.id}, '${encodeArg(a.title)}', '${encodeArg(a.content)}')">Edit</button>
-                        <button onclick="removeAdvisory(${a.id})">Remove</button>
-                    </div>
+                    <button onclick="editAdvisory(${a.id}, '${encodeArg(a.title)}', '${encodeArg(a.content)}', '${type}')">Edit</button>
                 </div>`;
         });
-        $("advisory-list").innerHTML = html || "<p>No published advisories.</p>";
+        $("advisory-list").innerHTML = html;
     } catch {
         $("advisory-list").innerHTML = "<p>Could not load advisories.</p>";
     }
 }
 
-async function removeAdvisory(id) {
-    try {
-        const res = await fetch(`${API}/advisories/${id}`, { method: "DELETE" });
-        if (!res.ok) {
-            showMsg("advisory-message", "Could not remove advisory.");
-            return;
-        }
-
-        if ($("advisory-edit-id") && $("advisory-edit-id").value === String(id)) {
-            resetAdvisoryForm();
-        }
-
-        cachedPublishedAdvisories = null;
-        publishedAdvisoriesFailed = false;
-        showMsg("advisory-message", "Advisory removed.");
-        await showAdminAdvisories();
-    } catch {
-        showMsg("advisory-message", "Cannot reach the server.");
-    }
-}
-
-function editAdvisory(id, encodedTitle, encodedContent) {
+function editAdvisory(id, encodedTitle, encodedContent, type = "published") {
     $("advisory-edit-id").value = id;
+    if ($("advisory-type")) {
+        $("advisory-type").value = normalizeAdvisoryType(type);
+    }
     $("advisory-title").value = decodeURIComponent(encodedTitle);
     $("advisory-content").value = decodeURIComponent(encodedContent);
     $("advisory-form-heading").textContent = "Edit advisory";
@@ -949,6 +894,9 @@ function editAdvisory(id, encodedTitle, encodedContent) {
 function resetAdvisoryForm() {
     $("advisory-form").reset();
     $("advisory-edit-id").value = "";
+    if ($("advisory-type")) {
+        $("advisory-type").value = "published";
+    }
     $("advisory-form-heading").textContent = "Publish advisory";
     $("advisory-submit-btn").textContent = "Publish";
     $("advisory-cancel-btn").style.display = "none";
