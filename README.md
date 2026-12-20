@@ -1,7 +1,7 @@
 # GridWatch GH — Frontend
 
 ## Project Overview
-GridWatch GH is a community website for tracking power outages ("dumsor"), voltage drops, and provide backup power setups in Ghana as well as allow users share safety and energy tips. On the frontend, people can create an account, save their neighborhood and backup option (like solar, inverter, power bank, or none), post live power updates, search and confirm reports, bookmark safety tips, and let admins review reports and post warnings. Built with semantic HTML, CSS (`style.css`), and basic JavaScript (`main.js`), the website has five distinct webpages with the following functional requirements:
+GridWatch GH is a community website for tracking power outages ("dumsor"), voltage drops, and provide backup power setups in Ghana as well as allow users share safety and energy tips. On the frontend, people can create an account, save their neighborhood and backup option (like solar, inverter, power bank, or none), post live power updates, search and confirm reports, bookmark safety tips, and let admins review reports and add advisory information. Built with semantic HTML, CSS (`style.css`), and basic JavaScript (`main.js`), the website has five distinct webpages with the following functional requirements:
 - Register, log in, log out and reset passwords (`auth.html`)
 - Manage location profiles and backup power setups (`dashboard.html`) and view area summaries
 - Post, search, filter, sort, and confirm live power status reports (`reports.html`)
