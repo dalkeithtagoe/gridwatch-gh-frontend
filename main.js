@@ -572,8 +572,11 @@ async function showAdvisories() {
     const listEl = $("public-advisory-list");
     if (!listEl) return;
 
-    const defaultHtml = listEl.dataset.defaultHtml || listEl.innerHTML;
-    listEl.dataset.defaultHtml = defaultHtml;
+    // Preserve the original static advisory content on first run so refreshes never overwrite it
+    if (typeof listEl.dataset.defaultHtml !== "string") {
+        listEl.dataset.defaultHtml = listEl.innerHTML;
+    }
+    const defaultHtml = listEl.dataset.defaultHtml;
 
     try {
         const res = await fetch(`${API}/advisories`);
@@ -582,18 +585,26 @@ async function showAdvisories() {
 
         let publishedHtml = "";
         if (Array.isArray(advisories) && advisories.length > 0) {
-            publishedHtml = advisories
+            const items = advisories
                 .map(
-                    a => `<div class="card"><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.content)}</p></div>`
+                    a => `
+                        <li class="advisory-item">
+                            <div class="advisory-item-title">${escapeHtml(a.title)}</div>
+                            <p class="advisory-item-content">${escapeHtml(a.content)}</p>
+                        </li>`
                 )
                 .join("");
+
+            publishedHtml = `
+                <div class="advisory-published">
+                    <h3 class="advisory-published-heading">Published updates</h3>
+                    <ul class="advisory-list">${items}</ul>
+                </div>`;
         }
 
-        listEl.innerHTML = publishedHtml
-            ? `${defaultHtml}<div class="cards">${publishedHtml}</div>`
-            : defaultHtml;
+        listEl.innerHTML = `${defaultHtml}${publishedHtml}`;
     } catch {
-        listEl.innerHTML = `${defaultHtml}<p>Could not load published advisories.</p>`;
+        listEl.innerHTML = `${defaultHtml}<p class="advisory-status">Could not load published advisories.</p>`;
     }
 }
 
