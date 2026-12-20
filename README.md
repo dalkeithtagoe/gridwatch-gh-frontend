@@ -34,6 +34,6 @@ GridWatch GH is a community website for tracking power outages ("dumsor"), volta
 | :--- | :--- | :--- |
 | Chat / Code Assistant | Connecting the forms and buttons in `main.js` to the backend API | Checked every button and form ID against the HTML pages and tested logging in and out |
 | Chat / Code Assistant | Helped in maintaining site responsivity and maintaining consistent page layout using grids, flex-box and media queries | Tested editing warnings with apostrophes and checked how cards look on phone and desktop screens |
-| Chat / Code Assistant | Helped provide a template for writing the readme file and developing the website overall. | Filled in the GitHub and Render links and tested the live website against the server |
+| Chat / Code Assistant | Helped provide a template for writing the readme file and developing the website overall. | Validated and tested GitHub and Render links and tested the live website against the server |
 
 **Personal Reflection:** Keeping the website as plain HTML, CSS, and JavaScript made it easy to host on GitHub Pages without extra frameworks like React and Tailwind. I chose to hide admin buttons for regular users and also send the user's email with admin requests so the server can double-check permissions.
