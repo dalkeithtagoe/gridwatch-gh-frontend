@@ -363,8 +363,7 @@ async function showAdvisories() {
         advisories.forEach(a => {
             html += `<div class="card"><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.content)}</p></div>`;
         });
-        $("public-advisory-list").innerHTML = html || 
-            "<p>1.<b> Protect Your Appliances from Power Surges</b> : Unplug sensitive electronics such as televisions, laptops and refrigerators during power outages. Use quality surge protectors to reduce the risk of damage when electricity returns.<br><br>2. <b>Switch Off Appliances During Outages </b> : Switch off lights and appliances when power goes off. This helps prevent unexpected operation and reduces the load when electricity is restored.<br><br>3.<b> Maintain Your Backup Batteries </b>: Avoid overcharging batteries and follow the manufacturer's charging instructions. Keep batteries in a cool, dry and well-ventilated location.</p>";
+        
     } catch {
         $("public-advisory-list").innerHTML = "<p>Could not load advisories.</p>";
     }
