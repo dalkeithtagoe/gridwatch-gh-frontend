@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridWatch GH | Reports & Tips</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <a href="index.html"><span class="logo">GW</span> GridWatch GH</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="admin.html">Admin</a>
+        <a href="auth.html">Login / Register</a>
+    </nav>
+</header>
+
+<main>
+    <section>
+        <h1>Power reports &amp; safety tips</h1>
+        <p>Post a power update, search reports, and bookmark safety tips.</p>
+    </section>
+
+    <section class="card">
+        <div class="advisory-header">
+            <h2>Official safety advisories</h2>
+            <div class="advisory-filters">
+                <label for="filter-advisory-type">Filter</label>
+                <select id="filter-advisory-type">
+                    <option value="all">All advisories</option>
+                    <option value="official">Official only</option>
+                    <option value="published">Published updates</option>
+                </select>
+            </div>
+        </div>
+        <div id="public-advisory-list">
+            <p>1. <strong>Protect Your Appliances from Power Surges</strong> : Unplug sensitive electronics such as televisions, laptops and refrigerators during power outages. Use quality surge protectors to reduce the risk of damage when electricity returns.</p>
+            <p>2. <strong>Switch Off Appliances During Outages</strong> : Switch off lights and appliances when power goes off. This helps prevent unexpected operation and reduces the load when electricity is restored.</p>
+            <p>3. <strong>Maintain Your Backup Batteries</strong> : Avoid overcharging batteries and follow the manufacturer's charging instructions. Keep batteries in a cool, dry and well-ventilated location.</p>
+        </div>
+    </section>
+
+    <section class="cards">
+        <div class="card">
+            <h2>Post a report</h2>
+            <form id="report-form">
+                <label for="report-area">Area</label>
+                <input id="report-area" placeholder="e.g. East Legon" required>
+
+                <label for="report-status">Status</label>
+                <select id="report-status" required>
+                    <option value="">Choose status</option>
+                    <option>Power On</option>
+                    <option>Outage</option>
+                    <option>Low Voltage / Fluctuating</option>
+                </select>
+
+                <label for="report-duration">Estimated duration</label>
+                <input id="report-duration" type="text" placeholder="e.g. 2 hrs, 45 mins">
+
+                <label for="report-notes">Notes (optional)</label>
+                <textarea id="report-notes" rows="3"></textarea>
+
+                <button type="submit">Post report</button>
+            </form>
+            <p id="report-message"></p>
+        </div>
+
+        <div class="card">
+            <h2>Search &amp; filter</h2>
+            <label for="search-area">Area name</label>
+            <input id="search-area" placeholder="Type area">
+
+            <label for="filter-status">Status</label>
+            <select id="filter-status">
+                <option value="">All statuses</option>
+                <option>Power On</option>
+                <option>Outage</option>
+                <option>Low Voltage / Fluctuating</option>
+            </select>
+
+            <label for="sort-recency">Order</label>
+            <select id="sort-recency">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+            </select>
+
+            <button type="button" id="clear-filters">Clear</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Recent reports</h2>
+        <div id="reports-list" class="cards"></div>
+    </section>
+
+    <section>
+        <h2>Safety &amp; energy-saving tips</h2>
+        <div class="card">
+            <label for="filter-tip-category">Filter tips</label>
+            <select id="filter-tip-category">
+                <option value="">All</option>
+                <option value="Surge Protection">Surge Protection</option>
+                <option value="Load Management">Load Management</option>
+                <option value="Battery Care">Battery Care</option>
+                <option value="Bookmarked">Bookmarked</option>
+            </select>
+            <p id="guide-message"></p>
+        </div>
+
+        <div class="cards" id="tips-list">
+            <div class="card">
+                <p><strong>Surge Protection</strong></p>
+                <h3>Unplug during unstable voltage</h3>
+                <p>Use surge protectors and unplug sensitive devices when voltage fluctuates.</p>
+                <button type="button" class="bookmark-btn">Bookmark</button>
+            </div>
+
+            <div class="card">
+                <p><strong>Load Management</strong></p>
+                <h3>Avoid overloading inverters</h3>
+                <p>Do not run heavy appliances like irons or kettles on inverter power.</p>
+                <button type="button" class="bookmark-btn">Bookmark</button>
+            </div>
+
+            <div class="card">
+                <p><strong>Battery Care</strong></p>
+                <h3>Keep batteries cool</h3>
+                <p>Keep batteries in a ventilated area and avoid draining them to 0%.</p>
+                <button type="button" class="bookmark-btn">Bookmark</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>&copy; 2026 GridWatch GH</footer>
+<script src="main.js"></script>
+</body>
+</html>
