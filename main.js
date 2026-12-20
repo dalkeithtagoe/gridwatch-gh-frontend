@@ -740,10 +740,12 @@ async function showAdminReports() {
                 <div class="card">
                     <h3>${escapeHtml(r.area)} (${escapeHtml(r.status)})</h3>
                     <p>${escapeHtml(r.notes)}</p>
-                    <button onclick="verifyReport(${r.id})" ${r.verified ? "disabled" : ""}>
-                        ${r.verified ? "Verified" : "Verify"}
-                    </button>
-                    <button onclick="removeReport(${r.id})">Remove</button>
+                    <div class="admin-card-actions">
+                        <button onclick="verifyReport(${r.id})" ${r.verified ? "disabled" : ""}>
+                            ${r.verified ? "Verified" : "Verify"}
+                        </button>
+                        <button onclick="removeReport(${r.id})">Remove</button>
+                    </div>
                 </div>`;
         });
 
