@@ -572,11 +572,17 @@ async function showAdvisories() {
     const listEl = $("public-advisory-list");
     if (!listEl) return;
 
-    // Preserve the original static advisory content on first run so refreshes never overwrite it
+    // Snapshot the original static advisories once so re-renders never wipe them
     if (typeof listEl.dataset.defaultHtml !== "string") {
         listEl.dataset.defaultHtml = listEl.innerHTML;
     }
     const defaultHtml = listEl.dataset.defaultHtml;
+
+    // Count existing numbered items so published advisories continue the sequence cleanly
+    const temp = document.createElement("div");
+    temp.innerHTML = defaultHtml;
+    const existingCount = temp.querySelectorAll("p, li").length;
+    const startNumber = existingCount > 0 ? existingCount + 1 : 1;
 
     try {
         const res = await fetch(`${API}/advisories`);
@@ -585,26 +591,24 @@ async function showAdvisories() {
 
         let publishedHtml = "";
         if (Array.isArray(advisories) && advisories.length > 0) {
-            const items = advisories
+            const rows = advisories
                 .map(
                     a => `
-                        <li class="advisory-item">
-                            <div class="advisory-item-title">${escapeHtml(a.title)}</div>
-                            <p class="advisory-item-content">${escapeHtml(a.content)}</p>
+                        <li class="advisory-entry">
+                            <strong>${escapeHtml(a.title)}</strong> : ${escapeHtml(a.content)}
                         </li>`
                 )
                 .join("");
 
             publishedHtml = `
-                <div class="advisory-published">
-                    <h3 class="advisory-published-heading">Published updates</h3>
-                    <ul class="advisory-list">${items}</ul>
-                </div>`;
+                <ol class="advisory-published-list" start="${startNumber}">
+                    ${rows}
+                </ol>`;
         }
 
         listEl.innerHTML = `${defaultHtml}${publishedHtml}`;
     } catch {
-        listEl.innerHTML = `${defaultHtml}<p class="advisory-status">Could not load published advisories.</p>`;
+        listEl.innerHTML = `${defaultHtml}<p class="advisory-note">Could not load published advisories.</p>`;
     }
 }
 
@@ -810,3 +814,4 @@ if ($("register-form")) setupAuthPage();
 if ($("profile-form")) setupDashboard();
 if ($("report-form")) setupReportsPage();
 if ($("admin-content")) setupAdminPage();
+```[cite: 5, 7, 11]
