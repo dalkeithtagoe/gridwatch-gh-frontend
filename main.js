@@ -9,19 +9,16 @@ const DEMO_ADMIN = {
     role: "admin"
 };
 
-// Shortcut for document.getElementById
 function $(id) {
     return document.getElementById(id);
 }
 
-// Show a message inside the element with this id
 function showMsg(id, text) {
     if ($(id)) {
         $(id).textContent = text;
     }
 }
 
-// Prevent HTML injection in rendered cards
 function escapeHtml(value) {
     return String(value ?? "")
         .replace(/&/g, "&amp;")
@@ -31,12 +28,10 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
-// Safe encode for inline onclick attributes (handles apostrophes)
 function encodeArg(value) {
     return encodeURIComponent(String(value ?? "")).replace(/'/g, "%27");
 }
 
-// Get the logged-in user (or null if nobody is logged in)
 function getCurrentUser() {
     try {
         return JSON.parse(localStorage.getItem("currentUser"));
@@ -45,17 +40,14 @@ function getCurrentUser() {
     }
 }
 
-// Save the logged-in user in browser storage
 function setCurrentUser(user) {
     localStorage.setItem("currentUser", JSON.stringify(user));
 }
 
-// Send a user to their page: admins to admin.html, everyone else to dashboard.html
 function goToHomePage(user) {
     location.href = user.role === "admin" ? "admin.html" : "dashboard.html";
 }
 
-// Clear local/session auth state and return to home
 function logoutUser() {
     localStorage.removeItem("currentUser");
     localStorage.removeItem("authToken");
@@ -64,13 +56,11 @@ function logoutUser() {
     location.href = "index.html";
 }
 
-// Bind logout behavior and keep auth links consistent across pages
 function setupLogout() {
     const user = getCurrentUser();
     const nav = document.querySelector("header nav");
     let logoutEl = $("logout-link");
 
-    // Ensure an Admin link is visible in the header nav on pages that have a nav bar
     if (nav && !nav.querySelector('a[href="admin.html"]')) {
         const adminLink = document.createElement("a");
         adminLink.href = "admin.html";
@@ -85,7 +75,6 @@ function setupLogout() {
         }
     }
 
-    // On public pages that have Login / Register, inject a Logout link when signed in
     if (!logoutEl && nav && user) {
         const authLink = nav.querySelector('a[href="auth.html"]');
         logoutEl = document.createElement("a");
@@ -116,7 +105,6 @@ function setupLogout() {
 }
 
 function setupAuthPage() {
-    // Register
     $("register-form").onsubmit = async function (e) {
         e.preventDefault();
 
@@ -146,7 +134,6 @@ function setupAuthPage() {
         }
     };
 
-    // Login
     $("login-form").onsubmit = async function (e) {
         e.preventDefault();
         const email = $("login-email").value.trim().toLowerCase();
@@ -183,7 +170,6 @@ function setupAuthPage() {
         }
     };
 
-    // Reset password
     $("reset-form").onsubmit = async function (e) {
         e.preventDefault();
 
@@ -219,7 +205,6 @@ async function setupDashboard() {
         return;
     }
 
-    // Ensure the dashboard container is always visible for signed-in users
     if ($("dashboard-main")) {
         $("dashboard-main").style.display = "block";
     }
@@ -242,7 +227,6 @@ async function setupDashboard() {
     await showAreaSummary(userLocation);
     updateBackupRuntimeEstimate(userBackup);
 
-    // Live feed setup (refreshes every 10 seconds)
     if ($("live-feed-filter")) {
         $("live-feed-filter").onchange = () => showLiveFeed(user);
     }
@@ -256,7 +240,6 @@ async function setupDashboard() {
         }
     }, 10000);
 
-    // Save profile
     $("profile-form").onsubmit = async function (e) {
         e.preventDefault();
 
@@ -290,7 +273,6 @@ async function setupDashboard() {
         }
     };
 
-    // Change password
     $("password-form").onsubmit = async function (e) {
         e.preventDefault();
         const oldPass = $("current-password").value;
@@ -331,7 +313,6 @@ async function setupDashboard() {
     };
 }
 
-// Parse explicit hours/minutes from report notes if present (e.g. "3 hrs", "90 mins")
 function extractDurationHours(notes) {
     const text = String(notes || "").toLowerCase();
     const hourMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/);
@@ -394,7 +375,6 @@ function updateEstimatedDuration(matches, outages) {
     confidenceEl.textContent = matches.length > 0 ? "Medium" : "Low";
 }
 
-// Show the report numbers for the user's area
 async function showAreaSummary(area) {
     const cleanArea = (area || "").trim();
     if (!cleanArea) {
@@ -430,7 +410,6 @@ async function showAreaSummary(area) {
     }
 }
 
-// Show a live-updating feed of the user's reports and area updates
 async function showLiveFeed(user) {
     const listEl = $("live-feed-list");
     if (!listEl) return;
@@ -488,7 +467,6 @@ async function confirmReportFromDashboard(id) {
 }
 
 function setupReportsPage() {
-    // Post a report
     $("report-form").onsubmit = async function (e) {
         e.preventDefault();
         const user = getCurrentUser();
@@ -529,13 +507,11 @@ function setupReportsPage() {
         }
     };
 
-    // Update the list whenever a search or filter changes
     $("search-area").oninput = showReports;
     $("filter-status").onchange = showReports;
     $("sort-recency").onchange = showReports;
     $("filter-tip-category").onchange = showTips;
 
-    // Clear button
     $("clear-filters").onclick = function () {
         $("search-area").value = "";
         $("filter-status").value = "";
@@ -543,7 +519,6 @@ function setupReportsPage() {
         showReports();
     };
 
-    // Bookmark buttons on the tips
     document.querySelectorAll("#tips-list .card").forEach(card => {
         const title = card.querySelector("h3").textContent;
         card.querySelector(".bookmark-btn").onclick = function () {
@@ -556,7 +531,6 @@ function setupReportsPage() {
     showTips();
 }
 
-// Show the reports that match the search and filters
 async function showReports() {
     const search = encodeURIComponent($("search-area").value.trim());
     const status = encodeURIComponent($("filter-status").value);
@@ -584,7 +558,6 @@ async function showReports() {
     }
 }
 
-// Add 1 to a report's confirm count
 async function confirmReport(id) {
     try {
         const res = await fetch(`${API}/reports/${id}/confirm`, { method: "POST" });
@@ -595,7 +568,6 @@ async function confirmReport(id) {
     }
 }
 
-// Show the official advisories
 async function showAdvisories() {
     try {
         const res = await fetch(`${API}/advisories`);
@@ -623,7 +595,6 @@ async function getBookmarks() {
     }
 }
 
-// Add or remove a tip from the bookmarks
 async function toggleBookmark(title) {
     const user = getCurrentUser();
     if (!user) {
@@ -653,7 +624,6 @@ async function toggleBookmark(title) {
     }
 }
 
-// Show or hide each tip based on the filter, and update the bookmark buttons
 async function showTips() {
     const chosen = $("filter-tip-category").value;
     const bookmarks = await getBookmarks();
@@ -676,7 +646,6 @@ async function showTips() {
 function setupAdminPage() {
     const user = getCurrentUser();
 
-    // Only admins can see this page
     if (!user || user.role !== "admin") {
         $("admin-content").style.display = "none";
         $("admin-blocked").style.display = "block";
@@ -686,7 +655,6 @@ function setupAdminPage() {
     showAdminReports();
     showAdminAdvisories();
 
-    // Publish or save an advisory
     $("advisory-form").onsubmit = async function (e) {
         e.preventDefault();
         const editId = $("advisory-edit-id").value;
@@ -720,7 +688,6 @@ function setupAdminPage() {
     $("advisory-cancel-btn").onclick = resetAdvisoryForm;
 }
 
-// Show the numbers and the list of reports
 async function showAdminReports() {
     try {
         const [statsRes, reportsRes] = await Promise.all([
@@ -755,7 +722,6 @@ async function showAdminReports() {
     }
 }
 
-// Mark a report as verified
 async function verifyReport(id) {
     try {
         const res = await fetch(`${API}/reports/${id}/verify`, { method: "PATCH" });
@@ -766,7 +732,6 @@ async function verifyReport(id) {
     }
 }
 
-// Delete a report
 async function removeReport(id) {
     try {
         const res = await fetch(`${API}/reports/${id}`, { method: "DELETE" });
@@ -777,7 +742,6 @@ async function removeReport(id) {
     }
 }
 
-// Show the list of advisories with Edit buttons
 async function showAdminAdvisories() {
     try {
         const res = await fetch(`${API}/advisories`);
@@ -798,7 +762,6 @@ async function showAdminAdvisories() {
     }
 }
 
-// Put an advisory into the form so it can be edited
 function editAdvisory(id, encodedTitle, encodedContent) {
     $("advisory-edit-id").value = id;
     $("advisory-title").value = decodeURIComponent(encodedTitle);
@@ -808,7 +771,6 @@ function editAdvisory(id, encodedTitle, encodedContent) {
     $("advisory-cancel-btn").style.display = "inline-block";
 }
 
-// Put the advisory form back to "Publish" mode
 function resetAdvisoryForm() {
     $("advisory-form").reset();
     $("advisory-edit-id").value = "";
