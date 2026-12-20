@@ -46,11 +46,48 @@ function goToHomePage(user) {
     location.href = user.role === "admin" ? "admin.html" : "dashboard.html";
 }
 
+// Clear local/session auth state and return to home
+function logoutUser() {
+    localStorage.removeItem("currentUser");
+    localStorage.removeItem("authToken");
+    sessionStorage.removeItem("currentUser");
+    sessionStorage.removeItem("authToken");
+    location.href = "index.html";
+}
+
+// Bind logout behavior and keep auth links consistent across pages
 function setupLogout() {
-    $("logout-link").onclick = function (e) {
+    const user = getCurrentUser();
+    const nav = document.querySelector("header nav");
+    let logoutEl = $("logout-link");
+
+    // On public pages that have Login / Register, inject a Logout link when signed in
+    if (!logoutEl && nav && user) {
+        const authLink = nav.querySelector('a[href="auth.html"]');
+        logoutEl = document.createElement("a");
+        logoutEl.href = "#";
+        logoutEl.id = "logout-link";
+        logoutEl.textContent = "Logout";
+
+        if (authLink) {
+            authLink.insertAdjacentElement("afterend", logoutEl);
+        } else {
+            nav.appendChild(logoutEl);
+        }
+    }
+
+    if (!logoutEl) return;
+
+    const isProtectedPage = Boolean($("profile-form") || $("admin-content"));
+    if (!user && !isProtectedPage) {
+        logoutEl.style.display = "none";
+        return;
+    }
+
+    logoutEl.style.display = "";
+    logoutEl.onclick = function (e) {
         e.preventDefault();
-        localStorage.removeItem("currentUser");
-        location.href = "index.html";
+        logoutUser();
     };
 }
 
@@ -148,17 +185,42 @@ async function setupDashboard() {
         return;
     }
 
-    $("welcome-message").textContent = "Welcome, " + user.name;
-    $("profile-name").value = user.name;
-    $("profile-email").value = user.email;
-    $("profile-location").value = user.location;
-    $("profile-backup").value = user.backup;
+    // Ensure the dashboard container is always visible for signed-in users
+    if ($("dashboard-main")) {
+        $("dashboard-main").style.display = "block";
+    }
+
+    const userName = user.name || "Member";
+    const userEmail = user.email || "";
+    const userLocation = user.location || "";
+    const userBackup = user.backup || "None";
+
+    $("welcome-message").textContent = "Welcome, " + userName;
+    $("profile-name").value = userName;
+    $("profile-email").value = userEmail;
+    $("profile-location").value = userLocation;
+    $("profile-backup").value = userBackup;
 
     if (user.role !== "admin" && $("nav-admin-link")) {
         $("nav-admin-link").style.display = "none";
     }
 
-    await showAreaSummary(user.location);
+    await showAreaSummary(userLocation);
+    updateBackupRuntimeEstimate(userBackup);
+
+    // Live feed setup (refreshes every 10 seconds)
+    if ($("live-feed-filter")) {
+        $("live-feed-filter").onchange = () => showLiveFeed(user);
+    }
+    await showLiveFeed(user);
+    setInterval(async () => {
+        const current = getCurrentUser();
+        if (current) {
+            await showAreaSummary(current.location || "");
+            updateBackupRuntimeEstimate(current.backup || "None");
+            await showLiveFeed(current);
+        }
+    }, 10000);
 
     // Save profile
     $("profile-form").onsubmit = async function (e) {
@@ -184,9 +246,11 @@ async function setupDashboard() {
 
             user = updated;
             setCurrentUser(user);
-            $("welcome-message").textContent = "Welcome, " + user.name;
+            $("welcome-message").textContent = "Welcome, " + (user.name || "Member");
             showMsg("profile-message", "Profile saved.");
-            await showAreaSummary(user.location);
+            await showAreaSummary(user.location || "");
+            updateBackupRuntimeEstimate(user.backup || "None");
+            await showLiveFeed(user);
         } catch {
             showMsg("profile-message", "Cannot reach the server.");
         }
@@ -233,18 +297,94 @@ async function setupDashboard() {
     };
 }
 
+// Parse explicit hours/minutes from report notes if present (e.g. "3 hrs", "90 mins")
+function extractDurationHours(notes) {
+    const text = String(notes || "").toLowerCase();
+    const hourMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/);
+    if (hourMatch) return Number(hourMatch[1]);
+
+    const minMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes)\b/);
+    if (minMatch) return Number(minMatch[1]) / 60;
+
+    return null;
+}
+
+function updateBackupRuntimeEstimate(backup) {
+    const runtimeEl = $("est-backup-runtime");
+    const basisEl = $("est-backup-basis");
+    if (!runtimeEl || !basisEl) return;
+
+    const map = {
+        Solar: { value: "6–12 hrs", note: "Typical daytime/stored solar support." },
+        Inverter: { value: "4–8 hrs", note: "Depends on battery bank and load." },
+        "Power Bank": { value: "2–5 hrs", note: "Best for phones, routers, and lights." },
+        None: { value: "0 hrs", note: "No backup setup selected in profile." }
+    };
+
+    const entry = map[backup] || map.None;
+    runtimeEl.textContent = entry.value;
+    basisEl.textContent = entry.note;
+}
+
+function updateEstimatedDuration(matches, outages) {
+    const durationEl = $("est-outage-duration");
+    const basisEl = $("est-outage-basis");
+    const confidenceEl = $("est-confidence");
+    const sampleEl = $("est-sample-count");
+    if (!durationEl || !basisEl || !confidenceEl || !sampleEl) return;
+
+    sampleEl.textContent = `${matches.length} area report${matches.length === 1 ? "" : "s"} analyzed.`;
+
+    const parsedHours = outages
+        .map(r => extractDurationHours(r.notes))
+        .filter(n => typeof n === "number" && !Number.isNaN(n) && n > 0);
+
+    if (parsedHours.length > 0) {
+        const avg = parsedHours.reduce((sum, n) => sum + n, 0) / parsedHours.length;
+        const formatted = avg < 1 ? `${Math.round(avg * 60)} mins` : `${avg.toFixed(1)} hrs`;
+        durationEl.textContent = `~${formatted}`;
+        basisEl.textContent = `Average from ${parsedHours.length} outage note${parsedHours.length === 1 ? "" : "s"}.`;
+        confidenceEl.textContent = parsedHours.length >= 3 ? "High" : "Medium";
+        return;
+    }
+
+    if (outages.length > 0) {
+        durationEl.textContent = "2–4 hrs";
+        basisEl.textContent = "Fallback estimate (no explicit durations in outage notes).";
+        confidenceEl.textContent = "Low";
+        return;
+    }
+
+    durationEl.textContent = "No active outage";
+    basisEl.textContent = "No recent outage reports in your area.";
+    confidenceEl.textContent = matches.length > 0 ? "Medium" : "Low";
+}
+
 // Show the report numbers for the user's area
 async function showAreaSummary(area) {
+    const cleanArea = (area || "").trim();
+    if (!cleanArea) {
+        $("user-area-title").textContent = "Not set";
+        $("area-total-count").textContent = "0";
+        $("area-outage-count").textContent = "0";
+        $("area-latest-status").textContent = "None";
+        $("area-recent-list").innerHTML = "<p>Set your city or area in My profile to see area updates.</p>";
+        updateEstimatedDuration([], []);
+        return;
+    }
+
     try {
-        const res = await fetch(`${API}/reports?area=${encodeURIComponent(area)}`);
+        const res = await fetch(`${API}/reports?area=${encodeURIComponent(cleanArea)}`);
         const allReports = await res.json();
-        const matches = allReports.filter(r => r.area.toLowerCase() === area.toLowerCase());
+        const matches = allReports.filter(r => r.area.toLowerCase() === cleanArea.toLowerCase());
         const outages = matches.filter(r => r.status === "Outage");
 
-        $("user-area-title").textContent = area;
+        $("user-area-title").textContent = cleanArea;
         $("area-total-count").textContent = matches.length;
         $("area-outage-count").textContent = outages.length;
         $("area-latest-status").textContent = matches.length > 0 ? matches[0].status : "None";
+
+        updateEstimatedDuration(matches, outages);
 
         let html = "";
         matches.slice(0, 3).forEach(r => {
@@ -253,6 +393,63 @@ async function showAreaSummary(area) {
         $("area-recent-list").innerHTML = html || "<p>No recent reports for this area.</p>";
     } catch {
         $("area-recent-list").innerHTML = "<p>Could not load area summary.</p>";
+    }
+}
+
+// Show a live-updating feed of the user's reports and area updates
+async function showLiveFeed(user) {
+    const listEl = $("live-feed-list");
+    if (!listEl) return;
+
+    const filter = $("live-feed-filter") ? $("live-feed-filter").value : "area";
+
+    try {
+        const res = await fetch(`${API}/reports?sort=newest`);
+        const reports = await res.json();
+
+        let filtered = reports;
+        if (filter === "mine") {
+            filtered = reports.filter(
+                r => (r.reporter || "").toLowerCase() === (user.name || "").toLowerCase()
+            );
+        } else if (filter === "area") {
+            filtered = reports.filter(
+                r => (r.area || "").toLowerCase() === (user.location || "").toLowerCase()
+            );
+        }
+
+        let html = "";
+        filtered.slice(0, 9).forEach(r => {
+            const isMine = (r.reporter || "").toLowerCase() === (user.name || "").toLowerCase();
+            html += `
+                <div class="card">
+                    <h3>${escapeHtml(r.area)}${r.verified ? " (Verified)" : ""}${isMine ? " · You" : ""}</h3>
+                    <p><strong>${escapeHtml(r.status)}</strong></p>
+                    <p>${escapeHtml(r.notes)}</p>
+                    <p>${escapeHtml(r.reporter)} · ${escapeHtml(r.time)}</p>
+                    <button onclick="confirmReportFromDashboard(${r.id})">Confirm (${r.confirms})</button>
+                </div>`;
+        });
+
+        listEl.innerHTML = html || "<p>No updates found for this view.</p>";
+        if ($("live-feed-updated")) {
+            const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            $("live-feed-updated").textContent = "Updated " + now;
+        }
+    } catch {
+        listEl.innerHTML = "<p>Could not load live feed.</p>";
+    }
+}
+
+async function confirmReportFromDashboard(id) {
+    const user = getCurrentUser();
+    if (!user) return;
+    try {
+        const res = await fetch(`${API}/reports/${id}/confirm`, { method: "POST" });
+        if (!res.ok) return;
+        await showLiveFeed(user);
+    } catch {
+        showMsg("live-feed-updated", "Cannot reach the server.");
     }
 }
 
@@ -363,7 +560,7 @@ async function showAdvisories() {
         advisories.forEach(a => {
             html += `<div class="card"><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.content)}</p></div>`;
         });
-        
+
     } catch {
         $("public-advisory-list").innerHTML = "<p>Could not load advisories.</p>";
     }
@@ -574,7 +771,7 @@ function resetAdvisoryForm() {
     $("advisory-cancel-btn").style.display = "none";
 }
 
-if ($("logout-link")) setupLogout();
+setupLogout();
 if ($("register-form")) setupAuthPage();
 if ($("profile-form")) setupDashboard();
 if ($("report-form")) setupReportsPage();
