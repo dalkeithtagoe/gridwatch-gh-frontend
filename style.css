@@ -204,6 +204,41 @@ footer {
     margin-top: auto;
 }
 
+.live-feed-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.live-feed-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.live-feed-controls select {
+    width: auto;
+    margin: 0;
+}
+
+.live-badge {
+    display: inline-block;
+    background-color: #16bc16;
+    color: white;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: 6px;
+}
+
+#live-feed-updated {
+    font-size: 13px;
+    color: #4f6357;
+}
+
 @media (max-width: 768px) {
     main {
         margin: 28px auto;
