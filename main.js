@@ -458,6 +458,17 @@ function setupReportsPage() {
     $("report-form").onsubmit = async function (e) {
         e.preventDefault();
         const user = getCurrentUser();
+        const duration = $("report-duration") ? $("report-duration").value.trim() : "";
+        const rawNotes = $("report-notes").value.trim();
+
+        let combinedNotes = "No notes.";
+        if (duration && rawNotes) {
+            combinedNotes = `Estimated duration: ${duration}. ${rawNotes}`;
+        } else if (duration) {
+            combinedNotes = `Estimated duration: ${duration}.`;
+        } else if (rawNotes) {
+            combinedNotes = rawNotes;
+        }
 
         try {
             const res = await fetch(`${API}/reports`, {
@@ -466,7 +477,7 @@ function setupReportsPage() {
                 body: JSON.stringify({
                     area: $("report-area").value.trim(),
                     status: $("report-status").value,
-                    notes: $("report-notes").value.trim() || "No notes.",
+                    notes: combinedNotes,
                     reporter: user ? user.name : "Community member"
                 })
             });
@@ -560,7 +571,6 @@ async function showAdvisories() {
         advisories.forEach(a => {
             html += `<div class="card"><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.content)}</p></div>`;
         });
-
     } catch {
         $("public-advisory-list").innerHTML = "<p>Could not load advisories.</p>";
     }
