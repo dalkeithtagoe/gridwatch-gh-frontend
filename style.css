@@ -256,12 +256,43 @@ footer {
     white-space: nowrap;
 }
 
+.advisory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.advisory-header h2 {
+    margin-bottom: 0;
+}
+
+.advisory-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.advisory-filters label {
+    margin: 0;
+    font-size: 14px;
+}
+
+.advisory-filters select {
+    width: auto;
+    margin: 0;
+    padding: 8px 12px;
+}
+
 #public-advisory-list p:last-child {
     margin-bottom: 0;
 }
 
-.advisory-published-list {
-    margin: 14px 0 0 18px;
+.advisory-list {
+    list-style: none;
+    margin: 12px 0 0;
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -270,6 +301,25 @@ footer {
 
 .advisory-entry {
     padding-left: 4px;
+}
+
+.advisory-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+    background-color: #e6f0ea;
+    color: #124b35;
+}
+
+.advisory-badge--published {
+    background-color: #d9f2e3;
+    color: #176344;
 }
 
 .advisory-note {
