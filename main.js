@@ -870,12 +870,36 @@ async function showAdminAdvisories() {
                 <div class="card">
                     <h3>${escapeHtml(a.title)} <span class="advisory-badge${type === "published" ? " advisory-badge--published" : ""}">${badgeLabel}</span></h3>
                     <p>${escapeHtml(a.content)}</p>
-                    <button onclick="editAdvisory(${a.id}, '${encodeArg(a.title)}', '${encodeArg(a.content)}', '${type}')">Edit</button>
+                    <div class="admin-card-actions">
+                        <button onclick="editAdvisory(${a.id}, '${encodeArg(a.title)}', '${encodeArg(a.content)}', '${type}')">Edit</button>
+                        <button onclick="deleteAdvisory(${a.id})">Remove</button>
+                    </div>
                 </div>`;
         });
-        $("advisory-list").innerHTML = html;
+        $("advisory-list").innerHTML = html || "<p>No advisories published yet.</p>";
     } catch {
         $("advisory-list").innerHTML = "<p>Could not load advisories.</p>";
+    }
+}
+
+async function deleteAdvisory(id) {
+    try {
+        const res = await fetch(`${API}/advisories/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+            showMsg("advisory-message", "Could not remove advisory.");
+            return;
+        }
+
+        if (String($("advisory-edit-id").value) === String(id)) {
+            resetAdvisoryForm();
+        }
+
+        cachedPublishedAdvisories = null;
+        publishedAdvisoriesFailed = false;
+        showMsg("advisory-message", "Advisory removed.");
+        await showAdminAdvisories();
+    } catch {
+        showMsg("advisory-message", "Cannot reach the server.");
     }
 }
 
