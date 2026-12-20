@@ -17,7 +17,7 @@
     </nav>
 </header>
 
-<main>
+<main id="dashboard-main">
     <section class="hero">
         <h1 id="welcome-message">Welcome!</h1>
         <p>Manage your profile and see recent updates for your area.</p>
@@ -40,6 +40,42 @@
             </div>
         </div>
         <div id="area-recent-list" class="cards"></div>
+    </section>
+
+    <section>
+        <h2>Estimated duration</h2>
+        <div class="cards">
+            <div class="card">
+                <p>Estimated outage duration</p>
+                <h3 id="est-outage-duration">No outage data</h3>
+                <p id="est-outage-basis">Based on recent reports in your area.</p>
+            </div>
+            <div class="card">
+                <p>Backup runtime estimate</p>
+                <h3 id="est-backup-runtime">Check setup</h3>
+                <p id="est-backup-basis">Based on your saved backup setup.</p>
+            </div>
+            <div class="card">
+                <p>Confidence</p>
+                <h3 id="est-confidence">Low</h3>
+                <p id="est-sample-count">0 area reports analyzed.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="live-feed-header">
+            <h2>Live feed <span class="live-badge">Live</span></h2>
+            <div class="live-feed-controls">
+                <select id="live-feed-filter">
+                    <option value="area">My area updates</option>
+                    <option value="mine">My reports</option>
+                    <option value="all">All areas</option>
+                </select>
+                <span id="live-feed-updated"></span>
+            </div>
+        </div>
+        <div id="live-feed-list" class="cards"></div>
     </section>
 
     <section class="card">
