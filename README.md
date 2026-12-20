@@ -18,11 +18,11 @@ GridWatch GH is a community website for tracking power outages ("dumsor"), volta
 - **Regular User Login:** Sign up on the Account page (or use `testuser@example.com` | `password123` if already added to the database).
 
 ## Feature Checklist
-- Sign up, sign in, and reset a forgotten password
-- Edit your area and backup power setup, and view a summary for your area
-- Post live power updates and filter them by area, status, or time
-- Confirm reports from neighbors, read official warnings, and bookmark safety tips
-- Admin screen to see counts, verify or delete reports, and publish warnings
+-    Sign up, sign in, and reset a forgotten password
+-    Edit your area and backup power setup, and view a summary for your area
+-    Post live power updates and filter them by area, status, or time
+-    Confirm reports from neighbors, read official warnings, and bookmark safety tips
+-    Admin screen to see counts, verify or delete reports, and publish warnings
 
 ## How to Run on Your Computer
 1. Download or clone the frontend code and open the folder.
