@@ -240,7 +240,8 @@ footer {
 }
 
 .admin-card-actions,
-#admin-reports .card .admin-card-actions {
+#admin-reports .card .admin-card-actions,
+#advisory-list .card .admin-card-actions {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -251,7 +252,8 @@ footer {
 }
 
 .admin-card-actions button,
-#admin-reports .card .admin-card-actions button {
+#admin-reports .card .admin-card-actions button,
+#advisory-list .card .admin-card-actions button {
     margin: 0;
     white-space: nowrap;
 }
