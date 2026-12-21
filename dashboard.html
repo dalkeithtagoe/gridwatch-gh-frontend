@@ -11,113 +11,147 @@
     <a href="index.html"><span class="logo">GW</span> GridWatch GH</a>
     <nav>
         <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
         <a href="reports.html">Reports &amp; Tips</a>
-        <a href="admin.html" id="nav-admin-link">Admin</a>
-        <a href="#" id="logout-link">Logout</a>
+        <a href="admin.html">Admin</a>
+        <a href="auth.html">Login / Register</a>
     </nav>
 </header>
 
-<main id="dashboard-main">
-    <section class="hero">
-        <h1 id="welcome-message">Welcome!</h1>
-        <p>Manage your profile and see recent updates for your area.</p>
+<main id="dashboard-main" style="display: none;">
+    <section>
+        <h1 id="welcome-message">Welcome</h1>
+        <p>Track power reports for your area, view backup estimates, and manage your account.</p>
     </section>
 
-    <section>
-        <h2>Area summary: <span id="user-area-title">Area</span></h2>
-        <div class="cards">
-            <div class="card">
-                <p>Reports in area</p>
-                <h3 id="area-total-count">0</h3>
-            </div>
-            <div class="card">
-                <p>Outages in area</p>
-                <h3 id="area-outage-count">0</h3>
-            </div>
-            <div class="card">
-                <p>Latest status</p>
-                <h3 id="area-latest-status">None</h3>
-            </div>
+    <section class="cards">
+        <div class="card">
+            <h2>Area summary</h2>
+            <p><strong>Area:</strong> <span id="user-area-title">Not set</span></p>
+            <p><strong>Total reports:</strong> <span id="area-total-count">0</span></p>
+            <p><strong>Active outages:</strong> <span id="area-outage-count">0</span></p>
+            <p><strong>Latest status:</strong> <span id="area-latest-status">None</span></p>
+            <div id="area-recent-list"></div>
         </div>
-        <div id="area-recent-list" class="cards"></div>
-    </section>
 
-    <section>
-        <h2>Estimated duration</h2>
-        <div class="cards">
-            <div class="card">
-                <p>Estimated outage duration</p>
-                <h3 id="est-outage-duration">No outage data</h3>
-                <p id="est-outage-basis">Based on recent reports in your area.</p>
-            </div>
-            <div class="card">
-                <p>Backup runtime estimate</p>
-                <h3 id="est-backup-runtime">Check setup</h3>
-                <p id="est-backup-basis">Based on your saved backup setup.</p>
-            </div>
-            <div class="card">
-                <p>Confidence</p>
-                <h3 id="est-confidence">Low</h3>
-                <p id="est-sample-count">0 area reports analyzed.</p>
-            </div>
+        <div class="card">
+            <h2>Estimates</h2>
+            <p><strong>Estimated outage duration:</strong> <span id="est-outage-duration">No active outage</span></p>
+            <p id="est-outage-basis">No recent outage reports in your area.</p>
+            <p><strong>Confidence:</strong> <span id="est-confidence">Low</span> · <span id="est-sample-count">0 area reports analyzed.</span></p>
+            <p><strong>Backup runtime estimate:</strong> <span id="est-backup-runtime">0 hrs</span></p>
+            <p id="est-backup-basis">No backup setup selected in profile.</p>
         </div>
     </section>
 
-    <section>
-        <div class="live-feed-header">
-            <h2>Live feed <span class="live-badge">Live</span></h2>
-            <div class="live-feed-controls">
-                <select id="live-feed-filter">
-                    <option value="area">My area updates</option>
-                    <option value="mine">My reports</option>
-                    <option value="all">All areas</option>
-                </select>
-                <span id="live-feed-updated"></span>
-            </div>
-        </div>
+    <section class="card">
+        <h2>Live feed</h2>
+        <label for="live-feed-filter">View</label>
+        <select id="live-feed-filter">
+            <option value="area">My area</option>
+            <option value="mine">My reports</option>
+            <option value="all">All areas</option>
+        </select>
+        <p id="live-feed-updated"></p>
         <div id="live-feed-list" class="cards"></div>
     </section>
 
-    <section class="card">
-        <h2>My profile</h2>
-        <form id="profile-form">
-            <label for="profile-name">Full name</label>
-            <input id="profile-name" required>
+    <section class="cards">
+        <div class="card">
+            <h2>My profile</h2>
+            <form id="profile-form">
+                <label for="profile-name">Full name</label>
+                <input id="profile-name" type="text" required>
 
-            <label for="profile-email">Email</label>
-            <input id="profile-email" type="email" readonly>
+                <label for="profile-email">Email</label>
+                <input id="profile-email" type="email" readonly>
 
-            <label for="profile-location">City or area</label>
-            <input id="profile-location" required>
+                <label for="profile-location-select">City or area</label>
+                <select id="profile-location-select" required>
+                    <option value="">Choose one</option>
+                    <optgroup label="Greater Accra">
+                        <option value="East Legon">East Legon</option>
+                        <option value="Osu">Osu</option>
+                        <option value="Labadi (La)">Labadi (La)</option>
+                        <option value="Teshie">Teshie</option>
+                        <option value="Nungua">Nungua</option>
+                        <option value="Tema">Tema</option>
+                        <option value="Spintex">Spintex</option>
+                        <option value="Madina">Madina</option>
+                        <option value="Adenta">Adenta</option>
+                        <option value="Airport Residential">Airport Residential</option>
+                        <option value="Cantonments">Cantonments</option>
+                        <option value="Dzorwulu">Dzorwulu</option>
+                        <option value="Abelemkpe">Abelemkpe</option>
+                        <option value="Achimota">Achimota</option>
+                        <option value="Dansoman">Dansoman</option>
+                        <option value="Kaneshie">Kaneshie</option>
+                        <option value="Kasoa">Kasoa</option>
+                        <option value="Weija">Weija</option>
+                        <option value="Lapaz">Lapaz</option>
+                        <option value="Haatso">Haatso</option>
+                        <option value="Ashongman">Ashongman</option>
+                        <option value="Sakumono">Sakumono</option>
+                    </optgroup>
+                    <optgroup label="Ashanti (Kumasi)">
+                        <option value="Adum">Adum</option>
+                        <option value="Asokwa">Asokwa</option>
+                        <option value="Ahodwo">Ahodwo</option>
+                        <option value="Bantama">Bantama</option>
+                        <option value="KNUST / Ayeduase">KNUST / Ayeduase</option>
+                        <option value="Santasi">Santasi</option>
+                        <option value="Suame">Suame</option>
+                        <option value="Tafo">Tafo</option>
+                    </optgroup>
+                    <optgroup label="Other Major Cities">
+                        <option value="Takoradi">Takoradi</option>
+                        <option value="Sekondi">Sekondi</option>
+                        <option value="Cape Coast">Cape Coast</option>
+                        <option value="Tamale">Tamale</option>
+                        <option value="Koforidua">Koforidua</option>
+                        <option value="Ho">Ho</option>
+                        <option value="Sunyani">Sunyani</option>
+                        <option value="Bolgatanga">Bolgatanga</option>
+                        <option value="Wa">Wa</option>
+                    </optgroup>
+                    <option value="__other__">Other (type manually)</option>
+                </select>
 
-            <label for="profile-backup">Backup setup</label>
-            <select id="profile-backup">
-                <option>Solar</option>
-                <option>Inverter</option>
-                <option>Power Bank</option>
-                <option>None</option>
-            </select>
+                <div id="profile-location-custom-wrap" style="display: none;">
+                    <label for="profile-location-custom">Type your city or area</label>
+                    <input id="profile-location-custom" type="text" placeholder="e.g. Lashibi, Dome, Prampram">
+                </div>
 
-            <button type="submit">Save profile</button>
-        </form>
-        <p id="profile-message"></p>
-    </section>
+                <label for="profile-backup">Backup setup</label>
+                <select id="profile-backup" required>
+                    <option value="">Choose one</option>
+                    <option>Solar</option>
+                    <option>Inverter</option>
+                    <option>Power Bank</option>
+                    <option>None</option>
+                </select>
 
-    <section class="card">
-        <h2>Change password</h2>
-        <form id="password-form">
-            <label for="current-password">Current password</label>
-            <input id="current-password" type="password" required>
+                <button type="submit">Save profile</button>
+            </form>
+            <p id="profile-message"></p>
+        </div>
 
-            <label for="new-password">New password</label>
-            <input id="new-password" type="password" minlength="6" required>
+        <div class="card">
+            <h2>Change password</h2>
+            <form id="password-form">
+                <label for="current-password">Current password</label>
+                <input id="current-password" type="password" required>
 
-            <label for="confirm-password">Confirm new password</label>
-            <input id="confirm-password" type="password" minlength="6" required>
+                <label for="new-password">New password</label>
+                <input id="new-password" type="password" minlength="6" required>
 
-            <button type="submit">Change password</button>
-        </form>
-        <p id="password-message"></p>
+                <label for="confirm-password">Confirm new password</label>
+                <input id="confirm-password" type="password" minlength="6" required>
+
+                <button type="submit">Change password</button>
+            </form>
+            <p id="password-message"></p>
+        </div>
     </section>
 </main>
 
