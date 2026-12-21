@@ -11,48 +11,48 @@
     <a href="index.html"><span class="logo">GW</span> GridWatch GH</a>
     <nav>
         <a href="index.html">Home</a>
-        <a href="dashboard.html">Dashboard</a>
         <a href="reports.html">Reports &amp; Tips</a>
         <a href="admin.html">Admin</a>
         <a href="auth.html">Login / Register</a>
     </nav>
 </header>
 
-<main id="dashboard-main" style="display: none;">
+<main id="dashboard-main">
     <section>
         <h1 id="welcome-message">Welcome</h1>
-        <p>Track power reports for your area, view backup estimates, and manage your account.</p>
+        <p>Your personal power dashboard for GridWatch GH.</p>
     </section>
 
     <section class="cards">
         <div class="card">
-            <h2>Area summary</h2>
+            <h2>My area</h2>
             <p><strong>Area:</strong> <span id="user-area-title">Not set</span></p>
             <p><strong>Total reports:</strong> <span id="area-total-count">0</span></p>
-            <p><strong>Active outages:</strong> <span id="area-outage-count">0</span></p>
+            <p><strong>Outages:</strong> <span id="area-outage-count">0</span></p>
             <p><strong>Latest status:</strong> <span id="area-latest-status">None</span></p>
             <div id="area-recent-list"></div>
         </div>
 
         <div class="card">
             <h2>Estimates</h2>
-            <p><strong>Estimated outage duration:</strong> <span id="est-outage-duration">No active outage</span></p>
+            <p><strong>Outage duration:</strong> <span id="est-outage-duration">No active outage</span></p>
             <p id="est-outage-basis">No recent outage reports in your area.</p>
-            <p><strong>Confidence:</strong> <span id="est-confidence">Low</span> · <span id="est-sample-count">0 area reports analyzed.</span></p>
-            <p><strong>Backup runtime estimate:</strong> <span id="est-backup-runtime">0 hrs</span></p>
+            <p><strong>Confidence:</strong> <span id="est-confidence">Low</span></p>
+            <p id="est-sample-count">0 area reports analyzed.</p>
+            <p><strong>Backup runtime:</strong> <span id="est-backup-runtime">0 hrs</span></p>
             <p id="est-backup-basis">No backup setup selected in profile.</p>
         </div>
     </section>
 
     <section class="card">
         <h2>Live feed</h2>
-        <label for="live-feed-filter">View</label>
+        <label for="live-feed-filter">Filter</label>
         <select id="live-feed-filter">
             <option value="area">My area</option>
             <option value="mine">My reports</option>
-            <option value="all">All areas</option>
+            <option value="all">All reports</option>
         </select>
-        <p id="live-feed-updated"></p>
+        <span id="live-feed-updated"></span>
         <div id="live-feed-list" class="cards"></div>
     </section>
 
@@ -131,7 +131,7 @@
                     <option>None</option>
                 </select>
 
-                <button type="submit">Save profile</button>
+                <button type="submit">Save changes</button>
             </form>
             <p id="profile-message"></p>
         </div>
@@ -148,7 +148,7 @@
                 <label for="confirm-password">Confirm new password</label>
                 <input id="confirm-password" type="password" minlength="6" required>
 
-                <button type="submit">Change password</button>
+                <button type="submit">Update password</button>
             </form>
             <p id="password-message"></p>
         </div>
