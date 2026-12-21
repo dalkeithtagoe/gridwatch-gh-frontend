@@ -18,6 +18,8 @@ const DEMO_USER = {
     role: "user"
 };
 
+const LOGOUT_MESSAGE_KEY = "gridwatch_logout_message";
+
 let cachedPublishedAdvisories = null;
 let publishedAdvisoriesFailed = false;
 
@@ -52,6 +54,83 @@ function normalizeAdvisoryType(value) {
     return String(value || "").toLowerCase() === "official" ? "official" : "published";
 }
 
+function setupAreaSelectToggle(selectId, wrapId, inputId, requiredWhenOther = true, onChangeCallback = null) {
+    const selectEl = $(selectId);
+    const wrapEl = $(wrapId);
+    const inputEl = $(inputId);
+    if (!selectEl || !wrapEl || !inputEl) return;
+
+    selectEl.onchange = function () {
+        const isOther = selectEl.value === "__other__";
+        wrapEl.style.display = isOther ? "block" : "none";
+        inputEl.required = requiredWhenOther && isOther;
+        if (isOther) {
+            inputEl.focus();
+        } else {
+            inputEl.value = "";
+        }
+        if (typeof onChangeCallback === "function") {
+            onChangeCallback();
+        }
+    };
+}
+
+function setAreaSelectValue(selectId, wrapId, inputId, value, requiredWhenOther = true) {
+    const selectEl = $(selectId);
+    const wrapEl = $(wrapId);
+    const inputEl = $(inputId);
+    if (!selectEl) return;
+
+    const clean = String(value || "").trim();
+    if (!clean) {
+        selectEl.value = "";
+        if (wrapEl) wrapEl.style.display = "none";
+        if (inputEl) {
+            inputEl.value = "";
+            inputEl.required = false;
+        }
+        return;
+    }
+
+    const optionExists = Array.from(selectEl.options).some(
+        opt => opt.value !== "__other__" && opt.value.toLowerCase() === clean.toLowerCase()
+    );
+
+    if (optionExists) {
+        const match = Array.from(selectEl.options).find(
+            opt => opt.value.toLowerCase() === clean.toLowerCase()
+        );
+        selectEl.value = match.value;
+        if (wrapEl) wrapEl.style.display = "none";
+        if (inputEl) {
+            inputEl.value = "";
+            inputEl.required = false;
+        }
+    } else {
+        selectEl.value = "__other__";
+        if (wrapEl) wrapEl.style.display = "block";
+        if (inputEl) {
+            inputEl.value = clean;
+            inputEl.required = requiredWhenOther;
+        }
+    }
+}
+
+function getAreaSelectValue(selectId, inputId, fallbackInputId = null) {
+    const selectEl = $(selectId);
+    const inputEl = $(inputId);
+    if (selectEl) {
+        if (selectEl.value === "__other__") {
+            return inputEl ? inputEl.value.trim() : "";
+        }
+        return selectEl.value.trim();
+    }
+    if (fallbackInputId && $(fallbackInputId)) {
+        return $(fallbackInputId).value.trim();
+    }
+    return "";
+}
+
 function getCurrentUser() {
     try {
         return JSON.parse(localStorage.getItem("currentUser"));
@@ -62,6 +141,27 @@ function getCurrentUser() {
 
 function setCurrentUser(user) {
     localStorage.setItem("currentUser", JSON.stringify(user));
+}
+
+function showLogoutBannerIfAny() {
+    const message = sessionStorage.getItem(LOGOUT_MESSAGE_KEY);
+    if (!message) return;
+    sessionStorage.removeItem(LOGOUT_MESSAGE_KEY);
+
+    if ($("auth-message")) {
+        showMsg("auth-message", message);
+        return;
+    }
+
+    const main = document.querySelector("main");
+    if (!main || $("logout-banner")) return;
+
+    const banner = document.createElement("p");
+    banner.id = "logout-banner";
+    banner.className = "advisory-note";
+    banner.setAttribute("role", "status");
+    banner.textContent = message;
+    main.prepend(banner);
 }
 
 function getBookmarkStorageKey(email) {
@@ -99,10 +199,13 @@ function logoutUser() {
     localStorage.removeItem("authToken");
     sessionStorage.removeItem("currentUser");
     sessionStorage.removeItem("authToken");
+    sessionStorage.setItem(LOGOUT_MESSAGE_KEY, "You've logged out.");
     location.href = "index.html";
 }
 
 function setupLogout() {
+    showLogoutBannerIfAny();
+
     const user = getCurrentUser();
     const nav = document.querySelector("header nav");
     let logoutEl = $("logout-link");
@@ -167,30 +270,12 @@ function setupAuthPage() {
         };
     }
 
-    const locationSelect = $("reg-location-select");
-    const customWrap = $("reg-location-custom-wrap");
-    const customInput = $("reg-location-custom");
-
-    if (locationSelect && customWrap && customInput) {
-        locationSelect.onchange = function () {
-            const isOther = locationSelect.value === "__other__";
-            customWrap.style.display = isOther ? "block" : "none";
-            customInput.required = isOther;
-            if (isOther) {
-                customInput.focus();
-            } else {
-                customInput.value = "";
-            }
-        };
-    }
+    setupAreaSelectToggle("reg-location-select", "reg-location-custom-wrap", "reg-location-custom", true);
 
     $("register-form").onsubmit = async function (e) {
         e.preventDefault();
 
-        const selectedLocation = locationSelect ? locationSelect.value : "";
-        const locationValue = selectedLocation === "__other__"
-            ? (customInput ? customInput.value.trim() : "")
-            : selectedLocation.trim();
+        const locationValue = getAreaSelectValue("reg-location-select", "reg-location-custom", "reg-location");
         const roleValue = $("reg-role") ? $("reg-role").value : "user";
 
         if (!locationValue) {
@@ -319,7 +404,12 @@ async function setupDashboard() {
     $("welcome-message").textContent = "Welcome, " + userName;
     $("profile-name").value = userName;
     $("profile-email").value = userEmail;
-    $("profile-location").value = userLocation;
+    setupAreaSelectToggle("profile-location-select", "profile-location-custom-wrap", "profile-location-custom", true);
+    if ($("profile-location-select")) {
+        setAreaSelectValue("profile-location-select", "profile-location-custom-wrap", "profile-location-custom", userLocation, true);
+    } else if ($("profile-location")) {
+        $("profile-location").value = userLocation;
+    }
     $("profile-backup").value = userBackup;
 
     if (user.role !== "admin" && $("nav-admin-link")) {
@@ -345,6 +435,12 @@ async function setupDashboard() {
     $("profile-form").onsubmit = async function (e) {
         e.preventDefault();
 
+        const locationValue = getAreaSelectValue("profile-location-select", "profile-location-custom", "profile-location");
+        if (!locationValue) {
+            showMsg("profile-message", "Please select or enter your city or area.");
+            return;
+        }
+
         try {
             const res = await fetch(`${API}/profile`, {
                 method: "PUT",
@@ -352,7 +448,7 @@ async function setupDashboard() {
                 body: JSON.stringify({
                     email: user.email,
                     name: $("profile-name").value.trim(),
-                    location: $("profile-location").value.trim(),
+                    location: locationValue,
                     backup: $("profile-backup").value
                 })
             });
@@ -366,6 +462,9 @@ async function setupDashboard() {
             user = updated;
             setCurrentUser(user);
             $("welcome-message").textContent = "Welcome, " + (user.name || "Member");
+            if ($("profile-location-select")) {
+                setAreaSelectValue("profile-location-select", "profile-location-custom-wrap", "profile-location-custom", user.location || "", true);
+            }
             showMsg("profile-message", "Profile saved.");
             await showAreaSummary(user.location || "");
             updateBackupRuntimeEstimate(user.backup || "None");
@@ -569,11 +668,20 @@ async function confirmReportFromDashboard(id) {
 }
 
 function setupReportsPage() {
+    setupAreaSelectToggle("report-area-select", "report-area-custom-wrap", "report-area-custom", true);
+    setupAreaSelectToggle("search-area-select", "search-area-custom-wrap", "search-area-custom", false, showReports);
+
     $("report-form").onsubmit = async function (e) {
         e.preventDefault();
         const user = getCurrentUser();
+        const areaValue = getAreaSelectValue("report-area-select", "report-area-custom", "report-area");
         const duration = $("report-duration") ? $("report-duration").value.trim() : "";
         const rawNotes = $("report-notes").value.trim();
+
+        if (!areaValue) {
+            showMsg("report-message", "Please select or enter your city or area.");
+            return;
+        }
 
         let combinedNotes = "No notes.";
         if (duration && rawNotes) {
@@ -589,7 +697,7 @@ function setupReportsPage() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    area: $("report-area").value.trim(),
+                    area: areaValue,
                     status: $("report-status").value,
                     notes: combinedNotes,
                     reporter: user ? user.name : "Community member"
@@ -602,6 +710,12 @@ function setupReportsPage() {
             }
 
             $("report-form").reset();
+            if ($("report-area-custom-wrap")) {
+                $("report-area-custom-wrap").style.display = "none";
+            }
+            if ($("report-area-custom")) {
+                $("report-area-custom").required = false;
+            }
             showMsg("report-message", "Report posted.");
             await showReports();
         } catch {
@@ -609,7 +723,12 @@ function setupReportsPage() {
         }
     };
 
-    $("search-area").oninput = showReports;
+    if ($("search-area-custom")) {
+        $("search-area-custom").oninput = showReports;
+    }
+    if ($("search-area")) {
+        $("search-area").oninput = showReports;
+    }
     $("filter-status").onchange = showReports;
     $("sort-recency").onchange = showReports;
     $("filter-tip-category").onchange = showTips;
@@ -619,7 +738,19 @@ function setupReportsPage() {
     }
 
     $("clear-filters").onclick = function () {
-        $("search-area").value = "";
+        if ($("search-area-select")) {
+            $("search-area-select").value = "";
+        }
+        if ($("search-area-custom-wrap")) {
+            $("search-area-custom-wrap").style.display = "none";
+        }
+        if ($("search-area-custom")) {
+            $("search-area-custom").value = "";
+            $("search-area-custom").required = false;
+        }
+        if ($("search-area")) {
+            $("search-area").value = "";
+        }
         $("filter-status").value = "";
         $("sort-recency").value = "newest";
         showReports();
@@ -639,7 +770,8 @@ function setupReportsPage() {
 }
 
 async function showReports() {
-    const search = encodeURIComponent($("search-area").value.trim());
+    const areaQuery = getAreaSelectValue("search-area-select", "search-area-custom", "search-area");
+    const search = encodeURIComponent(areaQuery);
     const status = encodeURIComponent($("filter-status").value);
     const sort = encodeURIComponent($("sort-recency").value);
 
