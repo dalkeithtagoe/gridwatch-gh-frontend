@@ -30,8 +30,61 @@
                 <label for="reg-password">Password</label>
                 <input id="reg-password" type="password" minlength="6" required>
 
-                <label for="reg-location">City or area</label>
-                <input id="reg-location" type="text" placeholder="e.g. East Legon, Madina, Kumasi" required>
+                <label for="reg-location-select">City or area</label>
+                <select id="reg-location-select" required>
+                    <option value="">Choose one</option>
+                    <optgroup label="Greater Accra">
+                        <option value="East Legon">East Legon</option>
+                        <option value="Osu">Osu</option>
+                        <option value="Labadi (La)">Labadi (La)</option>
+                        <option value="Teshie">Teshie</option>
+                        <option value="Nungua">Nungua</option>
+                        <option value="Tema">Tema</option>
+                        <option value="Spintex">Spintex</option>
+                        <option value="Madina">Madina</option>
+                        <option value="Adenta">Adenta</option>
+                        <option value="Airport Residential">Airport Residential</option>
+                        <option value="Cantonments">Cantonments</option>
+                        <option value="Dzorwulu">Dzorwulu</option>
+                        <option value="Abelemkpe">Abelemkpe</option>
+                        <option value="Achimota">Achimota</option>
+                        <option value="Dansoman">Dansoman</option>
+                        <option value="Kaneshie">Kaneshie</option>
+                        <option value="Kasoa">Kasoa</option>
+                        <option value="Weija">Weija</option>
+                        <option value="Lapaz">Lapaz</option>
+                        <option value="Haatso">Haatso</option>
+                        <option value="Ashongman">Ashongman</option>
+                        <option value="Sakumono">Sakumono</option>
+                    </optgroup>
+                    <optgroup label="Ashanti (Kumasi)">
+                        <option value="Adum">Adum</option>
+                        <option value="Asokwa">Asokwa</option>
+                        <option value="Ahodwo">Ahodwo</option>
+                        <option value="Bantama">Bantama</option>
+                        <option value="KNUST / Ayeduase">KNUST / Ayeduase</option>
+                        <option value="Santasi">Santasi</option>
+                        <option value="Suame">Suame</option>
+                        <option value="Tafo">Tafo</option>
+                    </optgroup>
+                    <optgroup label="Other Major Cities">
+                        <option value="Takoradi">Takoradi</option>
+                        <option value="Sekondi">Sekondi</option>
+                        <option value="Cape Coast">Cape Coast</option>
+                        <option value="Tamale">Tamale</option>
+                        <option value="Koforidua">Koforidua</option>
+                        <option value="Ho">Ho</option>
+                        <option value="Sunyani">Sunyani</option>
+                        <option value="Bolgatanga">Bolgatanga</option>
+                        <option value="Wa">Wa</option>
+                    </optgroup>
+                    <option value="__other__">Other (type manually)</option>
+                </select>
+
+                <div id="reg-location-custom-wrap" style="display: none;">
+                    <label for="reg-location-custom">Type your city or area</label>
+                    <input id="reg-location-custom" type="text" placeholder="e.g. East Legon, Madina, Kumasi">
+                </div>
 
                 <label for="reg-backup">Backup setup</label>
                 <select id="reg-backup" required>
@@ -62,9 +115,11 @@
                 <input id="login-password" type="password" required>
 
                 <button type="submit">Login</button>
+                <button type="button" id="fill-test-user">Fill regular user</button>
+                <button type="button" id="fill-test-admin">Fill admin</button>
             </form>
-            <p id="demo-message">Demo admin: admin@gridwatch.gh / admin123</p>
-            <p id="demo-message">Demo user: testuser@example.com / password123</p>
+            <p id="demo-admin-message">Demo admin: admin@gridwatch.gh / admin123</p>
+            <p id="demo-user-message">Demo user: testuser@example.com / password123</p>
             <p id="auth-message"></p>
         </section>
 
