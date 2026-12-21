@@ -23,7 +23,7 @@
         <p>Your personal power dashboard for GridWatch GH.</p>
     </section>
 
-    <section class="cards">
+    <section class="cards cards-two-col">
         <div class="card">
             <h2>My area</h2>
             <p><strong>Area:</strong> <span id="user-area-title">Not set</span></p>
@@ -45,18 +45,22 @@
     </section>
 
     <section class="card">
-        <h2>Live feed</h2>
-        <label for="live-feed-filter">Filter</label>
-        <select id="live-feed-filter">
-            <option value="area">My area</option>
-            <option value="mine">My reports</option>
-            <option value="all">All reports</option>
-        </select>
-        <span id="live-feed-updated"></span>
+        <div class="live-feed-header">
+            <h2>Live feed <span class="live-badge">LIVE</span></h2>
+            <div class="live-feed-controls">
+                <label for="live-feed-filter">Filter</label>
+                <select id="live-feed-filter">
+                    <option value="area">My area</option>
+                    <option value="mine">My reports</option>
+                    <option value="all">All reports</option>
+                </select>
+                <span id="live-feed-updated"></span>
+            </div>
+        </div>
         <div id="live-feed-list" class="cards"></div>
     </section>
 
-    <section class="cards">
+    <section class="cards cards-two-col">
         <div class="card">
             <h2>My profile</h2>
             <form id="profile-form">
@@ -117,7 +121,7 @@
                     <option value="__other__">Other (type manually)</option>
                 </select>
 
-                <div id="profile-location-custom-wrap" style="display: none;">
+                <div id="profile-location-custom-wrap" class="hidden-box">
                     <label for="profile-location-custom">Type your city or area</label>
                     <input id="profile-location-custom" type="text" placeholder="e.g. Lashibi, Dome, Prampram">
                 </div>
