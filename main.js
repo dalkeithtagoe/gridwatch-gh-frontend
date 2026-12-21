@@ -9,6 +9,15 @@ const DEMO_ADMIN = {
     role: "admin"
 };
 
+const DEMO_USER = {
+    id: -1,
+    name: "Test User",
+    email: "testuser@example.com",
+    location: "Accra",
+    backup: "Power Bank",
+    role: "user"
+};
+
 let cachedPublishedAdvisories = null;
 let publishedAdvisoriesFailed = false;
 
@@ -196,11 +205,22 @@ function setupAuthPage() {
                 return;
             }
 
+            if (email === DEMO_USER.email && password === "password123") {
+                setCurrentUser(DEMO_USER);
+                goToHomePage(DEMO_USER);
+                return;
+            }
+
             showMsg("auth-message", data.error || "Invalid login details.");
         } catch {
             if (email === DEMO_ADMIN.email && password === "admin123") {
                 setCurrentUser(DEMO_ADMIN);
                 goToHomePage(DEMO_ADMIN);
+                return;
+            }
+            if (email === DEMO_USER.email && password === "password123") {
+                setCurrentUser(DEMO_USER);
+                goToHomePage(DEMO_USER);
                 return;
             }
             showMsg("auth-message", "Cannot reach the server.");
