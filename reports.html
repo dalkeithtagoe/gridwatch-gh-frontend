@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GridWatch GH | Reports & Tips</title>
+    <title>GridWatch GH | Reports &amp; Tips</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,6 +12,7 @@
     <nav>
         <a href="index.html">Home</a>
         <a href="dashboard.html">Dashboard</a>
+        <a href="reports.html">Reports &amp; Tips</a>
         <a href="admin.html">Admin</a>
         <a href="auth.html">Login / Register</a>
     </nav>
@@ -19,49 +20,82 @@
 
 <main>
     <section>
-        <h1>Power reports &amp; safety tips</h1>
-        <p>Post a power update, search reports, and bookmark safety tips.</p>
-    </section>
-
-    <section class="card">
-        <div class="advisory-header">
-            <h2>Official safety advisories</h2>
-            <div class="advisory-filters">
-                <label for="filter-advisory-type">Filter</label>
-                <select id="filter-advisory-type">
-                    <option value="all">All advisories</option>
-                    <option value="official">Official only</option>
-                    <option value="published">Published updates</option>
-                </select>
-            </div>
-        </div>
-        <div id="public-advisory-list">
-            <p>1. <strong>Protect Your Appliances from Power Surges</strong> : Unplug sensitive electronics such as televisions, laptops and refrigerators during power outages. Use quality surge protectors to reduce the risk of damage when electricity returns.</p>
-            <p>2. <strong>Switch Off Appliances During Outages</strong> : Switch off lights and appliances when power goes off. This helps prevent unexpected operation and reduces the load when electricity is restored.</p>
-            <p>3. <strong>Maintain Your Backup Batteries</strong> : Avoid overcharging batteries and follow the manufacturer's charging instructions. Keep batteries in a cool, dry and well-ventilated location.</p>
-        </div>
+        <h1>Reports &amp; Tips</h1>
+        <p>Submit live power updates, filter community reports, read advisories, and bookmark preparedness tips.</p>
     </section>
 
     <section class="cards">
         <div class="card">
             <h2>Post a report</h2>
             <form id="report-form">
-                <label for="report-area">Area</label>
-                <input id="report-area" placeholder="e.g. East Legon" required>
+                <label for="report-area-select">City or area</label>
+                <select id="report-area-select" required>
+                    <option value="">Choose one</option>
+                    <optgroup label="Greater Accra">
+                        <option value="East Legon">East Legon</option>
+                        <option value="Osu">Osu</option>
+                        <option value="Labadi (La)">Labadi (La)</option>
+                        <option value="Teshie">Teshie</option>
+                        <option value="Nungua">Nungua</option>
+                        <option value="Tema">Tema</option>
+                        <option value="Spintex">Spintex</option>
+                        <option value="Madina">Madina</option>
+                        <option value="Adenta">Adenta</option>
+                        <option value="Airport Residential">Airport Residential</option>
+                        <option value="Cantonments">Cantonments</option>
+                        <option value="Dzorwulu">Dzorwulu</option>
+                        <option value="Abelemkpe">Abelemkpe</option>
+                        <option value="Achimota">Achimota</option>
+                        <option value="Dansoman">Dansoman</option>
+                        <option value="Kaneshie">Kaneshie</option>
+                        <option value="Kasoa">Kasoa</option>
+                        <option value="Weija">Weija</option>
+                        <option value="Lapaz">Lapaz</option>
+                        <option value="Haatso">Haatso</option>
+                        <option value="Ashongman">Ashongman</option>
+                        <option value="Sakumono">Sakumono</option>
+                    </optgroup>
+                    <optgroup label="Ashanti (Kumasi)">
+                        <option value="Adum">Adum</option>
+                        <option value="Asokwa">Asokwa</option>
+                        <option value="Ahodwo">Ahodwo</option>
+                        <option value="Bantama">Bantama</option>
+                        <option value="KNUST / Ayeduase">KNUST / Ayeduase</option>
+                        <option value="Santasi">Santasi</option>
+                        <option value="Suame">Suame</option>
+                        <option value="Tafo">Tafo</option>
+                    </optgroup>
+                    <optgroup label="Other Major Cities">
+                        <option value="Takoradi">Takoradi</option>
+                        <option value="Sekondi">Sekondi</option>
+                        <option value="Cape Coast">Cape Coast</option>
+                        <option value="Tamale">Tamale</option>
+                        <option value="Koforidua">Koforidua</option>
+                        <option value="Ho">Ho</option>
+                        <option value="Sunyani">Sunyani</option>
+                        <option value="Bolgatanga">Bolgatanga</option>
+                        <option value="Wa">Wa</option>
+                    </optgroup>
+                    <option value="__other__">Other (type manually)</option>
+                </select>
+
+                <div id="report-area-custom-wrap" style="display: none;">
+                    <label for="report-area-custom">Type your city or area</label>
+                    <input id="report-area-custom" type="text" placeholder="e.g. Lashibi, Dome, Prampram">
+                </div>
 
                 <label for="report-status">Status</label>
                 <select id="report-status" required>
-                    <option value="">Choose status</option>
-                    <option>Power On</option>
-                    <option>Outage</option>
-                    <option>Low Voltage / Fluctuating</option>
+                    <option value="Outage">Outage</option>
+                    <option value="Low Voltage">Low Voltage</option>
+                    <option value="Restored">Restored</option>
                 </select>
 
-                <label for="report-duration">Estimated duration</label>
-                <input id="report-duration" type="text" placeholder="e.g. 2 hrs, 45 mins">
+                <label for="report-duration">Estimated duration (optional)</label>
+                <input id="report-duration" type="text" placeholder="e.g. 2 hours, 30 mins">
 
-                <label for="report-notes">Notes (optional)</label>
-                <textarea id="report-notes" rows="3"></textarea>
+                <label for="report-notes">Notes</label>
+                <textarea id="report-notes" rows="3" placeholder="Any extra details..."></textarea>
 
                 <button type="submit">Post report</button>
             </form>
@@ -69,67 +103,130 @@
         </div>
 
         <div class="card">
-            <h2>Search &amp; filter</h2>
-            <label for="search-area">Area name</label>
-            <input id="search-area" placeholder="Type area">
+            <h2>Filter reports</h2>
+            <label for="search-area-select">Filter by city or area</label>
+            <select id="search-area-select">
+                <option value="">All areas</option>
+                <optgroup label="Greater Accra">
+                    <option value="East Legon">East Legon</option>
+                    <option value="Osu">Osu</option>
+                    <option value="Labadi (La)">Labadi (La)</option>
+                    <option value="Teshie">Teshie</option>
+                    <option value="Nungua">Nungua</option>
+                    <option value="Tema">Tema</option>
+                    <option value="Spintex">Spintex</option>
+                    <option value="Madina">Madina</option>
+                    <option value="Adenta">Adenta</option>
+                    <option value="Airport Residential">Airport Residential</option>
+                    <option value="Cantonments">Cantonments</option>
+                    <option value="Dzorwulu">Dzorwulu</option>
+                    <option value="Abelemkpe">Abelemkpe</option>
+                    <option value="Achimota">Achimota</option>
+                    <option value="Dansoman">Dansoman</option>
+                    <option value="Kaneshie">Kaneshie</option>
+                    <option value="Kasoa">Kasoa</option>
+                    <option value="Weija">Weija</option>
+                    <option value="Lapaz">Lapaz</option>
+                    <option value="Haatso">Haatso</option>
+                    <option value="Ashongman">Ashongman</option>
+                    <option value="Sakumono">Sakumono</option>
+                </optgroup>
+                <optgroup label="Ashanti (Kumasi)">
+                    <option value="Adum">Adum</option>
+                    <option value="Asokwa">Asokwa</option>
+                    <option value="Ahodwo">Ahodwo</option>
+                    <option value="Bantama">Bantama</option>
+                    <option value="KNUST / Ayeduase">KNUST / Ayeduase</option>
+                    <option value="Santasi">Santasi</option>
+                    <option value="Suame">Suame</option>
+                    <option value="Tafo">Tafo</option>
+                </optgroup>
+                <optgroup label="Other Major Cities">
+                    <option value="Takoradi">Takoradi</option>
+                    <option value="Sekondi">Sekondi</option>
+                    <option value="Cape Coast">Cape Coast</option>
+                    <option value="Tamale">Tamale</option>
+                    <option value="Koforidua">Koforidua</option>
+                    <option value="Ho">Ho</option>
+                    <option value="Sunyani">Sunyani</option>
+                    <option value="Bolgatanga">Bolgatanga</option>
+                    <option value="Wa">Wa</option>
+                </optgroup>
+                <option value="__other__">Other (type manually)</option>
+            </select>
+
+            <div id="search-area-custom-wrap" style="display: none;">
+                <label for="search-area-custom">Type city or area to search</label>
+                <input id="search-area-custom" type="text" placeholder="e.g. Lashibi, Dome, Prampram">
+            </div>
 
             <label for="filter-status">Status</label>
             <select id="filter-status">
                 <option value="">All statuses</option>
-                <option>Power On</option>
-                <option>Outage</option>
-                <option>Low Voltage / Fluctuating</option>
+                <option value="Outage">Outage</option>
+                <option value="Low Voltage">Low Voltage</option>
+                <option value="Restored">Restored</option>
             </select>
 
-            <label for="sort-recency">Order</label>
+            <label for="sort-recency">Sort</label>
             <select id="sort-recency">
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
             </select>
 
-            <button type="button" id="clear-filters">Clear</button>
+            <button type="button" id="clear-filters">Clear filters</button>
         </div>
     </section>
 
     <section>
-        <h2>Recent reports</h2>
+        <h2>Community reports</h2>
         <div id="reports-list" class="cards"></div>
     </section>
 
-    <section>
-        <h2>Safety &amp; energy-saving tips</h2>
-        <div class="card">
-            <label for="filter-tip-category">Filter tips</label>
-            <select id="filter-tip-category">
-                <option value="">All</option>
-                <option value="Surge Protection">Surge Protection</option>
-                <option value="Load Management">Load Management</option>
-                <option value="Battery Care">Battery Care</option>
-                <option value="Bookmarked">Bookmarked</option>
-            </select>
-            <p id="guide-message"></p>
+    <section class="card">
+        <h2>Advisories</h2>
+        <label for="filter-advisory-type">Filter advisories</label>
+        <select id="filter-advisory-type">
+            <option value="all">All advisories</option>
+            <option value="official">Official</option>
+            <option value="published">Published</option>
+        </select>
+        <div id="public-advisory-list">
+            <p><strong>ECG Maintenance Notice</strong>: Scheduled feeder work may affect selected zones.</p>
+            <p><strong>Surge Protection</strong>: Unplug sensitive electronics before power returns.</p>
         </div>
+    </section>
 
-        <div class="cards" id="tips-list">
+    <section>
+        <h2>Preparedness tips</h2>
+        <label for="filter-tip-category">Filter tips</label>
+        <select id="filter-tip-category">
+            <option value="">All categories</option>
+            <option value="Power">Power</option>
+            <option value="Safety">Safety</option>
+            <option value="Backup">Backup</option>
+            <option value="Bookmarked">Bookmarked</option>
+        </select>
+        <p id="guide-message"></p>
+
+        <div id="tips-list" class="cards">
             <div class="card">
-                <p><strong>Surge Protection</strong></p>
-                <h3>Unplug during unstable voltage</h3>
-                <p>Use surge protectors and unplug sensitive devices when voltage fluctuates.</p>
-                <button type="button" class="bookmark-btn">Bookmark</button>
+                <strong>Power</strong>
+                <h3>Keep phones and power banks charged</h3>
+                <p>Top up portable chargers during daytime or off-peak hours.</p>
+                <button type="button" class="bookmark-btn" aria-pressed="false">Bookmark</button>
             </div>
-
             <div class="card">
-                <p><strong>Load Management</strong></p>
-                <h3>Avoid overloading inverters</h3>
-                <p>Do not run heavy appliances like irons or kettles on inverter power.</p>
-                <button type="button" class="bookmark-btn">Bookmark</button>
+                <strong>Safety</strong>
+                <h3>Switch off heavy appliances</h3>
+                <p>Turn off ACs, fridges, and heaters to reduce restoration surges.</p>
+                <button type="button" class="bookmark-btn" aria-pressed="false">Bookmark</button>
             </div>
-
             <div class="card">
-                <p><strong>Battery Care</strong></p>
-                <h3>Keep batteries cool</h3>
-                <p>Keep batteries in a ventilated area and avoid draining them to 0%.</p>
-                <button type="button" class="bookmark-btn">Bookmark</button>
+                <strong>Backup</strong>
+                <h3>Check inverter and solar levels</h3>
+                <p>Monitor battery voltage and keep task lighting ready.</p>
+                <button type="button" class="bookmark-btn" aria-pressed="false">Bookmark</button>
             </div>
         </div>
     </section>
