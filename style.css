@@ -262,9 +262,12 @@ textarea {
     padding: 20px;
 }
 
-#profile-message,#password-message,
-#report-message,#auth-message,
-#reset-message,#advisory-message,
+#profile-message,
+#password-message,
+#report-message,
+#auth-message,
+#reset-message,
+#advisory-message,
 #guide-message {
     margin-top: 14px;
     margin-bottom: 0;
@@ -420,13 +423,16 @@ footer {
         padding: 0 18px;
     }
 
-    .cards,.cards.cards-two-col,.cards:has(#register-form),
+    .cards,
+    .cards.cards-two-col,
+    .cards:has(#register-form),
     .cards:has(#report-form) {
         grid-template-columns: 1fr;
         gap: 20px;
     }
 
-    .card, .cards.cards-two-col .card {
+    .card,
+    .cards.cards-two-col .card {
         padding: 22px;
     }
 }
