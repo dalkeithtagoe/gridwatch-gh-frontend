@@ -100,8 +100,11 @@ p {
     align-items: stretch;
 }
 
-.cards:has(#register-form), .cards:has(#report-form) {
-    grid-template-columns: 1fr 1fr;
+.cards.cards-two-col,
+.cards:has(#register-form),
+.cards:has(#report-form) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
 }
 
 .card {
@@ -113,9 +116,31 @@ p {
     flex-direction: column;
 }
 
-.card button, .card .button {
+.cards.cards-two-col .card {
+    padding: 34px;
+}
+
+.cards.cards-two-col form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.card button,
+.card .button {
     margin-top: auto;
     align-self: flex-start;
+}
+
+.card form button,
+.card form .button {
+    margin-top: 18px;
+}
+
+.cards.cards-two-col form button[type="submit"] {
+    margin-top: auto;
+    padding-top: 12px;
+    padding-bottom: 12px;
 }
 
 .call-to-action {
@@ -133,7 +158,8 @@ p {
     margin-top: 32px;
 }
 
-.button, button {
+.button,
+button {
     display: inline-block;
     background-color: #176344;
     color: white;
@@ -147,7 +173,8 @@ p {
     cursor: pointer;
 }
 
-.button:hover, button:hover {
+.button:hover,
+button:hover {
     background-color: #124b35;
 }
 
@@ -162,7 +189,8 @@ p {
     color: #2f9e68;
 }
 
-.hidden-box, .hidden-button {
+.hidden-box,
+.hidden-button {
     display: none;
 }
 
@@ -172,7 +200,17 @@ label {
     font-weight: bold;
 }
 
-input, select, textarea {
+form > label:first-child {
+    margin-top: 0;
+}
+
+#dashboard-main {
+    display: none;
+}
+
+input,
+select,
+textarea {
     width: 100%;
     padding: 11px 14px;
     margin-top: 8px;
@@ -196,6 +234,42 @@ textarea {
     min-height: 110px;
 }
 
+#profile-location-custom-wrap,
+#report-area-custom-wrap,
+#search-area-custom-wrap,
+#reg-location-custom-wrap {
+    margin-top: 4px;
+    margin-bottom: 12px;
+}
+
+#area-recent-list {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#area-recent-list .card {
+    padding: 18px;
+}
+
+.card .cards {
+    margin-top: 18px;
+    gap: 20px;
+}
+
+.card .cards .card {
+    padding: 20px;
+}
+
+#profile-message,#password-message,
+#report-message,#auth-message,
+#reset-message,#advisory-message,
+#guide-message {
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
 footer {
     background-color: #124b35;
     color: white;
@@ -212,10 +286,19 @@ footer {
     gap: 12px;
 }
 
+.live-feed-header h2 {
+    margin-bottom: 0;
+}
+
 .live-feed-controls {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
+}
+
+.live-feed-controls label {
+    margin: 0;
 }
 
 .live-feed-controls select {
@@ -251,7 +334,9 @@ footer {
     padding-top: 12px;
 }
 
-.admin-card-actions button, #admin-reports .card .admin-card-actions button, #advisory-list .card .admin-card-actions button {
+.admin-card-actions button,
+#admin-reports .card .admin-card-actions button,
+#advisory-list .card .admin-card-actions button {
     margin: 0;
     white-space: nowrap;
 }
@@ -335,12 +420,13 @@ footer {
         padding: 0 18px;
     }
 
-    .cards, .cards:has(#register-form), .cards:has(#report-form) {
+    .cards,.cards.cards-two-col,.cards:has(#register-form),
+    .cards:has(#report-form) {
         grid-template-columns: 1fr;
         gap: 20px;
     }
 
-    .card {
+    .card, .cards.cards-two-col .card {
         padding: 22px;
     }
 }
