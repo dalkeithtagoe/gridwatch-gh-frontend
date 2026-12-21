@@ -251,9 +251,7 @@ footer {
     padding-top: 12px;
 }
 
-.admin-card-actions button,
-#admin-reports .card .admin-card-actions button,
-#advisory-list .card .admin-card-actions button {
+.admin-card-actions button, #admin-reports .card .admin-card-actions button, #advisory-list .card .admin-card-actions button {
     margin: 0;
     white-space: nowrap;
 }
