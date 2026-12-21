@@ -151,8 +151,52 @@ function setupLogout() {
 }
 
 function setupAuthPage() {
+    const fillTestUserBtn = $("fill-test-user");
+    if (fillTestUserBtn) {
+        fillTestUserBtn.onclick = function () {
+            $("login-email").value = DEMO_USER.email;
+            $("login-password").value = "password123";
+        };
+    }
+
+    const fillTestAdminBtn = $("fill-test-admin");
+    if (fillTestAdminBtn) {
+        fillTestAdminBtn.onclick = function () {
+            $("login-email").value = DEMO_ADMIN.email;
+            $("login-password").value = "admin123";
+        };
+    }
+
+    const locationSelect = $("reg-location-select");
+    const customWrap = $("reg-location-custom-wrap");
+    const customInput = $("reg-location-custom");
+
+    if (locationSelect && customWrap && customInput) {
+        locationSelect.onchange = function () {
+            const isOther = locationSelect.value === "__other__";
+            customWrap.style.display = isOther ? "block" : "none";
+            customInput.required = isOther;
+            if (isOther) {
+                customInput.focus();
+            } else {
+                customInput.value = "";
+            }
+        };
+    }
+
     $("register-form").onsubmit = async function (e) {
         e.preventDefault();
+
+        const selectedLocation = locationSelect ? locationSelect.value : "";
+        const locationValue = selectedLocation === "__other__"
+            ? (customInput ? customInput.value.trim() : "")
+            : selectedLocation.trim();
+        const roleValue = $("reg-role") ? $("reg-role").value : "user";
+
+        if (!locationValue) {
+            showMsg("auth-message", "Please select or enter your city or area.");
+            return;
+        }
 
         try {
             const res = await fetch(`${API}/register`, {
@@ -162,8 +206,9 @@ function setupAuthPage() {
                     name: $("reg-name").value.trim(),
                     email: $("reg-email").value.trim().toLowerCase(),
                     password: $("reg-password").value,
-                    location: $("reg-location").value.trim(),
-                    backup: $("reg-backup").value
+                    location: locationValue,
+                    backup: $("reg-backup").value,
+                    role: roleValue
                 })
             });
 
@@ -173,8 +218,8 @@ function setupAuthPage() {
                 return;
             }
 
-            setCurrentUser(data);
-            goToHomePage(data);
+            setCurrentUser({ ...data, role: data.role || roleValue });
+            goToHomePage({ ...data, role: data.role || roleValue });
         } catch {
             showMsg("auth-message", "Cannot reach the server.");
         }
